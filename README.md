@@ -15,7 +15,7 @@ It runs on GitHub Actions for free: unlimited in a public repo, or about 30 of t
 2. **Upload these files** with Add file → Upload files: `track.py`, `config.json`, `README.md`, and the `tests` and `.github` folders. On a Mac, Finder hides `.github`: press Cmd+Shift+. in the folder to show it before you drag it in. Or create it by hand with Add file → Create new file, name it `.github/workflows/track.yml`, and paste in the file's contents.
 3. **Run it once:** open the Actions tab (click "I understand… enable them" if GitHub asks), choose **Track adoption**, then **Run workflow**. After about a minute, `REPORT.md` and `data/history.csv` appear in the repo.
 
-From then on it runs every day at 13:17 UTC (7:17 in Costa Rica). The change columns fill in once there are 7 days of history, and the 30-day ones after 30 days.
+From then on it runs every day at 13:17 UTC. The change columns fill in once there are 7 days of history, and the 30-day ones after 30 days.
 
 If a run fails (for example, Hugging Face is down), the numbers that did come in are still saved, and GitHub emails you about the failed run.
 
