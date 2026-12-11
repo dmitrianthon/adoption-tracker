@@ -1,0 +1,47 @@
+name: Track adoption
+
+on:
+  schedule:
+    - cron: "17 13 * * *"   # every day at 13:17 UTC (7:17 in Costa Rica)
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+    inputs:
+      email:
+        description: "Send the weekly email now"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write             # lets the job commit data/history.csv and REPORT.md
+
+concurrency:
+  group: track-adoption
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Take today's snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL_TO: ${{ vars.REPORT_EMAIL_TO }}
+          REPORT_EMAIL_FROM: ${{ vars.REPORT_EMAIL_FROM }}
+        run: python3 track.py ${{ inputs.email && '--email' || '' }}
+
+      - name: Save the data
+        if: always()
+        run: |
+          git config user.name "adoption-tracker"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.csv REPORT.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "Adoption snapshot $(date -u +%F)"
+            git push
+          fi
