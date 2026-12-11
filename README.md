@@ -1,0 +1,55 @@
+# Adoption tracker
+
+Logs Sentient's public GitHub and Hugging Face numbers once a day and keeps a running report, so every launch has a before and after.
+
+- **GitHub** (every public repo in `sentient-agi`): stars, forks, open issues and PRs, plus the org's followers.
+- **Hugging Face** (everything under `SentientAGI`): downloads over the last 30 days and all time for models and datasets, and likes for models, datasets and spaces.
+
+Each day's numbers are added to [`data/history.csv`](data/history.csv), and [`REPORT.md`](REPORT.md) is rewritten with totals and the change over the last 7 and 30 days. On Mondays it can also email you a weekly summary through Resend.
+
+It runs on GitHub Actions for free: unlimited in a public repo, or about 30 of the 2,000 free minutes a month in a private one.
+
+## Set it up (in the browser)
+
+1. **Create a repo** on GitHub, for example `adoption-tracker`. Public keeps it free with no limits, and every number it logs is public anyway.
+2. **Upload these files** with Add file → Upload files: `track.py`, `config.json`, `README.md`, and the `tests` and `.github` folders. On a Mac, Finder hides `.github`: press Cmd+Shift+. in the folder to show it before you drag it in. Or create it by hand with Add file → Create new file, name it `.github/workflows/track.yml`, and paste in the file's contents.
+3. **Run it once:** open the Actions tab (click "I understand… enable them" if GitHub asks), choose **Track adoption**, then **Run workflow**. After about a minute, `REPORT.md` and `data/history.csv` appear in the repo.
+
+From then on it runs every day at 13:17 UTC (7:17 in Costa Rica). The change columns fill in once there are 7 days of history, and the 30-day ones after 30 days.
+
+If a run fails (for example, Hugging Face is down), the numbers that did come in are still saved, and GitHub emails you about the failed run.
+
+## Optional: the weekly email
+
+The email uses your Resend account. In the repo, go to Settings → Secrets and variables → Actions and add:
+
+| Where | Name | Value |
+| --- | --- | --- |
+| Secrets tab | `RESEND_API_KEY` | a Resend API key |
+| Variables tab | `REPORT_EMAIL_TO` | who gets it; separate several addresses with commas |
+| Variables tab | `REPORT_EMAIL_FROM` | a sender on your verified Resend domain, such as `Adoption <tracker@yourdomain.com>` |
+
+It goes out on Mondays. To get one now, run the workflow with **Send the weekly email now** ticked.
+
+## Change what's tracked
+
+Edit `config.json`:
+
+- `github_orgs`: organizations whose public repos are all tracked.
+- `github_extra_repos`: single repos outside those orgs, as `owner/name`.
+- `include_forks`: `true` to also track the orgs' forks of other projects.
+- `huggingface_authors`: Hugging Face users or organizations.
+
+## Good to know
+
+- GitHub counts open pull requests as open issues, so that column holds both.
+- Hugging Face's "last 30 days" downloads is a rolling count, so it can go down. "All time" only goes up, so the 7- and 30-day changes use it.
+- Running the workflow twice in one day replaces that day's numbers instead of adding a second row.
+
+## Tests
+
+```
+python3 -m unittest discover tests
+```
+
+They run on sample API responses and need no network.

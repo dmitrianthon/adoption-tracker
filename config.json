@@ -1,0 +1,6 @@
+{
+  "github_orgs": ["sentient-agi"],
+  "github_extra_repos": [],
+  "include_forks": false,
+  "huggingface_authors": ["SentientAGI"]
+}
