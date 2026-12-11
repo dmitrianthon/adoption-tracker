@@ -2,7 +2,7 @@ name: Track adoption
 
 on:
   schedule:
-    - cron: "17 13 * * *"   # every day at 13:17 UTC (7:17 in Costa Rica)
+    - cron: "17 13 * * *"   # every day at 13:17 UTC
   workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
     inputs:
       email:
