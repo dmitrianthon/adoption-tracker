@@ -327,37 +327,67 @@ LAUNCH_CFG = {"launches": [
     {"date": "2026-12-01", "name": "Foundation", "repos": "all"},
     {"date": "2027-01-01", "name": "Not yet", "repos": "all"},
 ]}
-# Starred dates: 2 in the week before Dec 10, 6 in the 3 days from Dec 10 (today is Dec 12).
-FP_STARS = ["2026-11-01", "2026-12-04", "2026-12-09", "2026-12-10", "2026-12-10", "2026-12-11",
-            "2026-12-11", "2026-12-12", "2026-12-12"]
-EVO_STARS = ["2026-11-25", "2026-12-01", "2026-12-02"]
 
 
-def stargazer_get(url, headers=None):
+def week(sunday, days):
+    """One week as the star history endpoint returns it."""
+    ts = int(dt.datetime.fromisoformat(sunday + "T00:00:00+00:00").timestamp())
+    return {"week": ts, "total": sum(days), "days": days}
+
+
+# Newest week first, as GitHub sends them. Today is Sat 2026-12-12.
+#   fingerprinting: 2 stars in Dec 3-9, 6 in Dec 10-12, 1 on Nov 1.
+#   EvoSkill: 1 on Nov 25, 2 on Dec 1-2.
+FP_WEEKS = [week("2026-12-06", [0, 0, 0, 1, 2, 2, 2]),   # Dec 6-12: 1 on Dec 9, 6 from Dec 10
+            week("2026-11-29", [0, 0, 0, 0, 0, 1, 0]),   # Dec 4
+            week("2026-11-22", [0, 0, 0, 0, 0, 0, 0]),
+            week("2026-11-15", [0, 0, 0, 0, 0, 0, 0]),
+            week("2026-11-08", [0, 0, 0, 0, 0, 0, 0]),
+            week("2026-11-01", [1, 0, 0, 0, 0, 0, 0])]   # Nov 1
+EVO_WEEKS = [week("2026-11-29", [0, 0, 1, 1, 0, 0, 0]),  # Dec 1, Dec 2
+             week("2026-11-22", [0, 0, 0, 1, 0, 0, 0])]  # Nov 25
+
+
+def history_get(url, headers=None):
     u = urllib.parse.urlparse(url)
-    assert headers["Accept"] == "application/vnd.github.star+json", headers
-    pages = {"/repos/sentient-agi/fingerprinting/stargazers": FP_STARS,
-             "/repos/sentient-agi/EvoSkill/stargazers": EVO_STARS}
-    if u.path == "/repos/sentient-agi/broken/stargazers":
+    q = urllib.parse.parse_qs(u.query)
+    weeks = {"/repos/sentient-agi/fingerprinting/stargazers/history": FP_WEEKS,
+             "/repos/sentient-agi/EvoSkill/stargazers/history": EVO_WEEKS}
+    if u.path == "/repos/sentient-agi/broken/stargazers/history":
         raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
-    dates = pages[u.path]
-    page = int(urllib.parse.parse_qs(u.query).get("page", ["1"])[0])
-    half = (len(dates) + 1) // 2   # two pages, to check paging
-    chunk = dates[:half] if page == 1 else dates[half:]
-    link = f'<https://api.github.com{u.path}?per_page=100&page=2>; rel="next"' if page == 1 else ""
-    return [{"starred_at": d + "T12:00:00Z", "user": {"login": "x"}} for d in chunk], link
+    if u.path == "/repos/sentient-agi/locked/stargazers/history":
+        e = urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+        e.detail = "Resource not accessible by integration"
+        raise e
+    per_page, page = int(q["per_page"][0]), int(q["page"][0])
+    return weeks[u.path][(page - 1) * per_page: page * per_page], ""
 
 
 class LaunchTests(unittest.TestCase):
     OWN = ["sentient-agi/fingerprinting", "sentient-agi/EvoSkill"]
 
-    def test_stargazer_dates_follow_pages(self):
-        self.assertEqual(track.stargazer_dates("sentient-agi/fingerprinting", get=stargazer_get), FP_STARS)
+    def setUp(self):
+        self.page_size = track.STAR_HISTORY_PAGE
+        track.STAR_HISTORY_PAGE = 4   # so the fingerprinting history spans two pages
+
+    def tearDown(self):
+        track.STAR_HISTORY_PAGE = self.page_size
+
+    def series(self, cfg=LAUNCH_CFG):
+        return track.fetch_star_histories(track.star_history_repos(cfg, self.OWN), "2026-12-12", get=history_get)
+
+    def test_star_history_by_day_across_pages(self):
+        days = track.star_history("sentient-agi/fingerprinting", "2026-12-12", get=history_get)
+        self.assertEqual(days[0], ("2026-11-01", 1))               # oldest first, from the second page
+        self.assertEqual(days[-1], ("2026-12-12", 2))              # nothing after today
+        self.assertEqual(sum(n for _, n in days), 9)
+        self.assertEqual(dict(days)["2026-12-09"], 1)
+        self.assertEqual(len(days), 42)                            # six whole weeks, every day present
 
     def test_counts_before_and_after(self):
-        dates, notes = track.star_dates_for_launches(LAUNCH_CFG, self.OWN, {}, get=stargazer_get)
+        series, notes = self.series()
         self.assertEqual(notes, [])
-        rows = track.summarize_launches(LAUNCH_CFG, dates, self.OWN, "2026-12-12")
+        rows = track.summarize_launches(LAUNCH_CFG, series, self.OWN, "2026-12-12")
         self.assertEqual([r["name"] for r in rows], ["Not yet", "Blog", "Foundation"])   # newest first
         blog = rows[1]
         self.assertEqual((blog["before7"], blog["after7"], blog["days_after7"]), (2, 6, 3))
@@ -367,8 +397,8 @@ class LaunchTests(unittest.TestCase):
         self.assertTrue(rows[0]["future"])
 
     def test_render(self):
-        dates, _ = track.star_dates_for_launches(LAUNCH_CFG, self.OWN, {}, get=stargazer_get)
-        rows = track.summarize_launches(LAUNCH_CFG, dates, self.OWN, "2026-12-12")
+        series, _ = self.series()
+        rows = track.summarize_launches(LAUNCH_CFG, series, self.OWN, "2026-12-12")
         md = "\n".join(track.render_launches(rows))
         # 6 stars in 3 days vs 2 in 7 days: (6/3) / (2/7) = 7.0x
         self.assertIn("| 2026-12-10 | Blog | fingerprinting | 2 | 6 (3 of 7 days so far) | 7.0× |", md)
@@ -382,21 +412,41 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(track.fmt_rate_change(3, 1, 7, 0), "—")
 
     def test_failures_are_noted_not_fatal(self):
-        cfg = {"launches": [{"date": "2026-12-10", "name": "X", "repos": ["sentient-agi/broken", "sentient-agi/EvoSkill"]},
-                            {"date": "2026-12-10", "name": "Huge", "repos": ["big/repo"]}]}
-        dates, notes = track.star_dates_for_launches(cfg, self.OWN, {"big/repo": 999999}, get=stargazer_get)
-        self.assertEqual(sorted(dates), ["sentient-agi/EvoSkill"])
-        self.assertTrue(any("sentient-agi/broken: star history not found (404)" in n for n in notes))
-        self.assertTrue(any("big/repo: too many stars" in n for n in notes))
-        rows = track.summarize_launches(cfg, dates, self.OWN, "2026-12-12")
+        cfg = {"launches": [{"date": "2026-12-10", "name": "X",
+                             "repos": ["sentient-agi/broken", "sentient-agi/locked", "sentient-agi/EvoSkill"]}]}
+        series, notes = self.series(cfg)
+        self.assertEqual(sorted(series), ["sentient-agi/EvoSkill"])
+        self.assertIn("sentient-agi/broken: star history not found (404); check the name in config.json.", notes)
+        self.assertIn('sentient-agi/locked: star history refused (403): GitHub said '
+                      '"Resource not accessible by integration".', notes)
+        rows = track.summarize_launches(cfg, series, self.OWN, "2026-12-12")
         md = "\n".join(track.render_launches(rows, notes))
         self.assertIn("Star history couldn't be fetched for some repos", md)
 
+    def test_chart_repos_are_fetched_and_saved(self):
+        cfg = dict(LAUNCH_CFG, star_history_repos=["sentient-agi/fingerprinting"])
+        self.assertEqual(track.star_history_repos({"star_history_repos": ["a/b"]}, self.OWN), ["a/b"])
+        series, _ = self.series(cfg)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "data", "star_history.csv")
+            track.save_star_history(series, cfg["star_history_repos"], path)
+            with open(path, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        self.assertEqual(lines[0], "repo,date,new_stars,total_stars")
+        self.assertEqual(lines[1], "sentient-agi/fingerprinting,2026-11-01,1,1")
+        self.assertEqual(lines[-1], "sentient-agi/fingerprinting,2026-12-12,2,9")   # running total
+        self.assertEqual(len(lines), 1 + 42)
+
     def test_section_placed_before_peers(self):
         s = track.summarize(PeerTests.build(PeerTests(), 2), cfg=PEER_CFG)
-        dates, _ = track.star_dates_for_launches(LAUNCH_CFG, self.OWN, {}, get=stargazer_get)
-        md = track.render_report(s, launches=track.summarize_launches(LAUNCH_CFG, dates, self.OWN, "2026-12-12"))
+        series, _ = self.series()
+        md = track.render_report(s, launches=track.summarize_launches(LAUNCH_CFG, series, self.OWN, "2026-12-12"))
         self.assertLess(md.index("## Launches"), md.index("## Compared with peers"))
+
+    def test_error_wording(self):
+        e = urllib.error.HTTPError("u", 403, "Forbidden", {}, None)
+        e.detail = "API rate limit exceeded for installation"
+        self.assertEqual(track.describe_error(e), "refused (403) by GitHub's rate limit; it should work on the next run")
 
 
 class EmailTests(unittest.TestCase):
