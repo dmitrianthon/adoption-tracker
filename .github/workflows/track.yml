@@ -28,6 +28,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          STAR_HISTORY_TOKEN: ${{ secrets.STAR_HISTORY_TOKEN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           REPORT_EMAIL_TO: ${{ vars.REPORT_EMAIL_TO }}
           REPORT_EMAIL_FROM: ${{ vars.REPORT_EMAIL_FROM }}
@@ -38,7 +39,7 @@ jobs:
         run: |
           git config user.name "adoption-tracker"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.csv REPORT.md 2>/dev/null || true
+          git add data REPORT.md 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Nothing new to save."
           else
