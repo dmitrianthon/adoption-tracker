@@ -178,9 +178,9 @@ date,source,kind,name,metric,value
 2026-12-12,peer,org,Gensyn,hf_items,10
 2026-12-12,peer,org,Gensyn,hf_likes,85
 2026-12-12,peer,org,Nous Research,github_followers,11029
-2026-12-12,peer,org,Nous Research,github_forks,65424
+2026-12-12,peer,org,Nous Research,github_forks,65434
 2026-12-12,peer,org,Nous Research,github_repos,70
-2026-12-12,peer,org,Nous Research,github_stars,289559
+2026-12-12,peer,org,Nous Research,github_stars,289566
 2026-12-12,peer,org,Nous Research,hf_downloads_30d,1210774
 2026-12-12,peer,org,Nous Research,hf_downloads_all_time,68475030
 2026-12-12,peer,org,Nous Research,hf_items,169
@@ -197,8 +197,8 @@ date,source,kind,name,metric,value
 2026-12-12,peer,repo,LUMIA-Group/HuRef,stars,15
 2026-12-12,peer,repo,MineDojo/Voyager,forks,709
 2026-12-12,peer,repo,MineDojo/Voyager,stars,7366
-2026-12-12,peer,repo,NousResearch/hermes-agent,forks,61964
-2026-12-12,peer,repo,NousResearch/hermes-agent,stars,270953
+2026-12-12,peer,repo,NousResearch/hermes-agent,forks,61974
+2026-12-12,peer,repo,NousResearch/hermes-agent,stars,270960
 2026-12-12,peer,repo,ShengranHu/ADAS,forks,242
 2026-12-12,peer,repo,ShengranHu/ADAS,stars,1675
 2026-12-12,peer,repo,THU-BPM/MarkLLM,forks,99

@@ -56,6 +56,46 @@ Downloads, all time grows every day. Downloads, last 30 days is Hugging Face's r
 | [SentientAGI/Dobby-Unhinged-Llama-3.3-70B-W8A8-Dynamic](https://huggingface.co/SentientAGI/Dobby-Unhinged-Llama-3.3-70B-W8A8-Dynamic) | model | 14 | 59 | — | — | 2 |
 | [SentientAGI/crypto-agent-safe-function-calling](https://huggingface.co/datasets/SentientAGI/crypto-agent-safe-function-calling) | dataset | 112 | 1,846 | — | — | 3 |
 
+## Launches
+
+Stars gained in the days before and after each launch. They're rebuilt from the date each current stargazer starred the repo, so they go back before the tracker started; people who later removed their star aren't counted. "Daily rate" compares stars per day after the launch with stars per day before it, so a launch that's only a few days old still compares fairly.
+
+| Date | Launch | Repos | Stars, 7 days before | Stars, 7 days after | Daily rate, 7 days | Stars, 30 days before | Stars, 30 days after | Daily rate, 30 days |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-10 | Provenance blog: Are you getting the AI model you paid for? | OML-1.0-Fingerprinting, mlprints | 0 | 0 (3 of 7 days so far) | — | 0 | 0 (3 of 30 days so far) | — |
+| 2026-10-20 | Fingerprinting Leaderboard and mlprints | OML-1.0-Fingerprinting, mlprints | 0 | 0 | — | 0 | 0 | — |
+| 2026-10-19 | EvoSkill v2 | EvoSkill | 0 | 0 | — | 0 | 0 | — |
+| 2026-06-24 | $42M open-source AGI builder program | All repos | 0 | 0 | — | 0 | 0 | — |
+| 2026-06-15 | EvoSkill v1.3 (Fireworks AI support) | EvoSkill | 0 | 0 | — | 0 | 0 | — |
+| 2026-05-06 | EvoSkill v1.1 | EvoSkill | 0 | 0 | — | 0 | 0 | — |
+| 2026-03-03 | EvoSkill paper | EvoSkill | 0 | 0 | — | 0 | 0 | — |
+| 2026-02-19 | Sentient Foundation launch | All repos | 0 | 0 | — | 0 | 0 | — |
+| 2025-09-16 | GRID launch | All repos | 0 | 0 | — | 0 | 0 | — |
+| 2025-09-10 | ROMA | ROMA | 0 | 0 | — | 0 | 0 | — |
+| 2025-04-02 | Open Deep Search | OpenDeepSearch | 0 | 0 | — | 0 | 0 | — |
+| 2025-01-22 | OML 1.0 Fingerprinting v0.1.0 | OML-1.0-Fingerprinting | 0 | 0 | — | 0 | 0 | — |
+
+Star history couldn't be fetched for some repos, so their launches are undercounted:
+
+- sentient-agi/.github: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/CryptoAnalystBench: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/EvoSkill: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/OML-1.0-Fingerprinting: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/OpenDeepSearch: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/ROMA: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/SERA-CryptoAgent: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/Sentient-Agent-Client: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/Sentient-Agent-Framework: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/Sentient-Agent-Framework-Examples: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/Sentient-Enclaves-Framework: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/Sentient-Social-Agent: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/agentic-payments-bot: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/chain-dev-stack: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/gepa-plus: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/meta-skill-creator: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/mlprints: star history refused (403), probably a rate limit; it should work on the next run.
+- sentient-agi/werewolf-template: star history refused (403), probably a rate limit; it should work on the next run.
+
 ## Compared with peers
 
 Growth is each change as a share of where it started, so big and small orgs compare fairly. Peers are counted the same way as Sentient: public repos without forks, and downloads from Hugging Face models and datasets.
@@ -66,7 +106,7 @@ Growth columns fill in once there are 7 days of peer history.
 
 | Org | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Org followers |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Nous Research | 289,559 | — | — | — | — | 11,029 |
+| Nous Research | 289,566 | — | — | — | — | 11,029 |
 | Prime Intellect | 33,708 | — | — | — | — | 1,632 |
 | **Sentient** | 14,209 | — | — | — | — | 771 |
 | Gensyn | 2,819 | — | — | — | — | 621 |
@@ -98,7 +138,7 @@ Growth columns fill in once there are 7 days of peer history.
 
 | Repo | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Forks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | 270,953 | — | — | — | — | 61,964 |
+| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | 270,960 | — | — | — | — | 61,974 |
 | [algorithmicsuperintelligence/openevolve](https://github.com/algorithmicsuperintelligence/openevolve) | 8,009 | — | — | — | — | 1,260 |
 | [gepa-ai/gepa](https://github.com/gepa-ai/gepa) | 7,805 | — | — | — | — | 660 |
 | [MineDojo/Voyager](https://github.com/MineDojo/Voyager) | 7,366 | — | — | — | — | 709 |
