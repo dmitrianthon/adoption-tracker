@@ -177,10 +177,10 @@ date,source,kind,name,metric,value
 2026-12-12,peer,org,Gensyn,hf_downloads_all_time,43682448
 2026-12-12,peer,org,Gensyn,hf_items,10
 2026-12-12,peer,org,Gensyn,hf_likes,85
-2026-12-12,peer,org,Nous Research,github_followers,11029
-2026-12-12,peer,org,Nous Research,github_forks,65434
+2026-12-12,peer,org,Nous Research,github_followers,11030
+2026-12-12,peer,org,Nous Research,github_forks,65470
 2026-12-12,peer,org,Nous Research,github_repos,70
-2026-12-12,peer,org,Nous Research,github_stars,289566
+2026-12-12,peer,org,Nous Research,github_stars,289577
 2026-12-12,peer,org,Nous Research,hf_downloads_30d,1210774
 2026-12-12,peer,org,Nous Research,hf_downloads_all_time,68475030
 2026-12-12,peer,org,Nous Research,hf_items,169
@@ -193,12 +193,16 @@ date,source,kind,name,metric,value
 2026-12-12,peer,org,Prime Intellect,hf_downloads_all_time,4696433
 2026-12-12,peer,org,Prime Intellect,hf_items,137
 2026-12-12,peer,org,Prime Intellect,hf_likes,1249
+2026-12-12,peer,repo,AI45Lab/REEF,forks,10
+2026-12-12,peer,repo,AI45Lab/REEF,stars,80
+2026-12-12,peer,repo,Ikaleio/dubias,forks,152
+2026-12-12,peer,repo,Ikaleio/dubias,stars,3846
 2026-12-12,peer,repo,LUMIA-Group/HuRef,forks,3
 2026-12-12,peer,repo,LUMIA-Group/HuRef,stars,15
 2026-12-12,peer,repo,MineDojo/Voyager,forks,709
 2026-12-12,peer,repo,MineDojo/Voyager,stars,7366
-2026-12-12,peer,repo,NousResearch/hermes-agent,forks,61974
-2026-12-12,peer,repo,NousResearch/hermes-agent,stars,270960
+2026-12-12,peer,repo,NousResearch/hermes-agent,forks,62011
+2026-12-12,peer,repo,NousResearch/hermes-agent,stars,270970
 2026-12-12,peer,repo,ShengranHu/ADAS,forks,242
 2026-12-12,peer,repo,ShengranHu/ADAS,stars,1675
 2026-12-12,peer,repo,THU-BPM/MarkLLM,forks,99
@@ -225,3 +229,5 @@ date,source,kind,name,metric,value
 2026-12-12,peer,repo,sentient-agi/OML-1.0-Fingerprinting,stars,3489
 2026-12-12,peer,repo,shaoshuo-ss/LeaFBench,forks,3
 2026-12-12,peer,repo,shaoshuo-ss/LeaFBench,stars,21
+2026-12-12,peer,repo,unclecode/modelprint,forks,15
+2026-12-12,peer,repo,unclecode/modelprint,stars,139
