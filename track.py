@@ -3,6 +3,8 @@
 
 Reads config.json, pulls public numbers, appends today's snapshot to
 data/history.csv and rewrites REPORT.md with 7- and 30-day changes.
+If config.json lists peers, it also saves their totals and compares
+Sentient's growth with theirs at the end of REPORT.md.
 Optionally emails a weekly summary through Resend.
 
 Standard library only. Usage:
@@ -76,11 +78,16 @@ def get_all(url, headers=None, get=None):
     return out
 
 
-def github_rows(cfg, today, get=None):
-    get = get or http_get
+def github_headers():
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    return headers
+
+
+def github_rows(cfg, today, get=None):
+    get = get or http_get
+    headers = github_headers()
     rows, seen = [], set()
 
     def add_repo(r):
@@ -132,6 +139,97 @@ def huggingface_rows(cfg, today, get=None):
                     if item.get(f) is not None:
                         rows.append([today, "huggingface", kind, name, HF_METRIC[f], int(item[f])])
     return rows
+
+
+# --------------------------------------------------------------------- peers
+#
+# Peers go in the same history file with source "peer", so they never count
+# towards Sentient's own totals:
+#   peer, org,  <peer name>,  github_stars, github_forks, github_followers, github_repos,
+#                             hf_downloads_all_time, hf_downloads_30d, hf_likes, hf_items
+#   peer, repo, <owner/name>, stars, forks
+
+def org_totals(items):
+    """Org-level totals from (source, kind, name, metric, value) items.
+
+    Used for Sentient and for every peer, so both are counted the same way:
+    public repos (no forks unless include_forks), and Hugging Face downloads
+    from models and datasets.
+    """
+    items = [i for i in items if i[0] in ("github", "huggingface")]
+
+    def total(source, kinds, metric):
+        return sum(v for s, k, _, m, v in items if s == source and k in kinds and m == metric)
+
+    out = {}
+    if any(i[0] == "github" for i in items):
+        out["github_stars"] = total("github", ("repo",), "stars")
+        out["github_forks"] = total("github", ("repo",), "forks")
+        out["github_followers"] = total("github", ("org",), "followers")
+        out["github_repos"] = len({n for s, k, n, _, _ in items if s == "github" and k == "repo"})
+    if any(i[0] == "huggingface" for i in items):
+        out["hf_downloads_all_time"] = total("huggingface", ("model", "dataset"), "downloads_all_time")
+        out["hf_downloads_30d"] = total("huggingface", ("model", "dataset"), "downloads_30d")
+        out["hf_likes"] = total("huggingface", ("model", "dataset", "space"), "likes")
+        out["hf_items"] = len({(k, n) for s, k, n, _, _ in items if s == "huggingface"})
+    return out
+
+
+def describe_error(e):
+    if isinstance(e, urllib.error.HTTPError):
+        if e.code == 404:
+            return "not found (404); check the name in config.json"
+        if e.code == 403:
+            return "refused (403), probably a rate limit; it should work on the next run"
+        return f"failed (HTTP {e.code})"
+    return f"failed ({e or e.__class__.__name__})"
+
+
+def peer_rows(cfg, today, get=None):
+    """Totals for each peer, and stars and forks for each repo in peer_repo_groups.
+
+    Returns (rows, notes). A peer or repo that can't be fetched goes in notes and
+    is skipped, so one wrong name never stops the others or fails the run.
+    """
+    get = get or http_get
+    rows, notes = [], []
+    for peer in cfg.get("peers", []):
+        name = peer["name"]
+        sub = {"github_orgs": peer.get("github_orgs", []), "github_extra_repos": peer.get("github_repos", []),
+               "include_forks": peer.get("include_forks", cfg.get("include_forks", False)),
+               "huggingface_authors": peer.get("huggingface_authors", [])}
+        got = []
+        if sub["github_orgs"] or sub["github_extra_repos"]:
+            try:
+                got += github_rows(sub, today, get)
+            except Exception as e:
+                notes.append(f"{name}: GitHub {describe_error(e)}.")
+        if sub["huggingface_authors"]:
+            try:
+                hf = huggingface_rows(sub, today, get)
+                got += hf
+                if not hf:
+                    notes.append(f"{name}: nothing public on Hugging Face under "
+                                 f"{', '.join(sub['huggingface_authors'])}; check the name in config.json.")
+            except Exception as e:
+                notes.append(f"{name}: Hugging Face {describe_error(e)}.")
+        for metric, value in org_totals([tuple(r[1:]) for r in got]).items():
+            rows.append([today, "peer", "org", name, metric, value])
+
+    seen = set()
+    for group in cfg.get("peer_repo_groups", []):
+        for full in group.get("ours", []) + group.get("theirs", []):
+            if full in seen:
+                continue
+            seen.add(full)
+            try:
+                r, _ = get(f"https://api.github.com/repos/{full}", github_headers())
+            except Exception as e:
+                notes.append(f"{full}: {describe_error(e)}.")
+                continue
+            for metric, key in (("stars", "stargazers_count"), ("forks", "forks_count")):
+                rows.append([today, "peer", "repo", full, metric, int(r.get(key) or 0)])
+    return rows, notes
 
 
 # ------------------------------------------------------------------- history
@@ -194,14 +292,89 @@ TOTALS = [
     ("GitHub stars, all repos", lambda k: k[0] == "github" and k[3] == "stars"),
     ("GitHub forks, all repos", lambda k: k[0] == "github" and k[3] == "forks"),
     ("GitHub org followers", lambda k: k[0] == "github" and k[3] == "followers"),
-    ("Hugging Face downloads, last 30 days (models)", lambda k: k[1] == "model" and k[3] == "downloads_30d"),
-    ("Hugging Face downloads, all time (models)", lambda k: k[1] == "model" and k[3] == "downloads_all_time"),
-    ("Hugging Face downloads, all time (datasets)", lambda k: k[1] == "dataset" and k[3] == "downloads_all_time"),
+    ("Hugging Face downloads, last 30 days (models)",
+     lambda k: k[0] == "huggingface" and k[1] == "model" and k[3] == "downloads_30d"),
+    ("Hugging Face downloads, all time (models)",
+     lambda k: k[0] == "huggingface" and k[1] == "model" and k[3] == "downloads_all_time"),
+    ("Hugging Face downloads, all time (datasets)",
+     lambda k: k[0] == "huggingface" and k[1] == "dataset" and k[3] == "downloads_all_time"),
     ("Hugging Face likes (models, datasets, spaces)", lambda k: k[0] == "huggingface" and k[3] == "likes"),
 ]
 
 
-def summarize(history, today=None):
+def growth(now, then):
+    """Change as a share of the starting value, or None."""
+    if now is None or not then:
+        return None
+    return (now - then) / then
+
+
+def fmt_growth(now, then):
+    g = growth(now, then)
+    if g is None:
+        return "—"
+    pct = round(g * 100, 1)
+    return "0.0%" if pct == 0 else f"{pct:+.1f}%"
+
+
+def ordinal(n):
+    return f"{n}{'th' if 11 <= n % 100 <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def value_on_or_before(snaps, date, value):
+    """value(snapshot) from the latest snapshot on or before `date` that has it."""
+    if not date:
+        return None
+    for d in sorted((d for d in snaps if d <= date), reverse=True):
+        v = value(snaps[d])
+        if v is not None:
+            return v
+    return None
+
+
+PEER_ORG_METRICS = ("github_stars", "github_forks", "github_followers", "hf_downloads_all_time", "hf_likes")
+
+
+def summarize_peers(snaps, today, d7, d30, cfg):
+    """Sentient next to each peer, and each peer repo group, with 7- and 30-day changes."""
+    peers, groups = cfg.get("peers", []), cfg.get("peer_repo_groups", [])
+    if not (peers or groups):
+        return None
+
+    def self_totals(snap):
+        return org_totals([k + (v,) for k, v in snap.items()])
+
+    def peer_totals(name):
+        return lambda snap: {k[3]: v for k, v in snap.items() if k[0] == "peer" and k[1] == "org" and k[2] == name}
+
+    orgs = []
+    for name, is_self, totals in ([(cfg.get("name", "Sentient"), True, self_totals)] +
+                                  [(p["name"], False, peer_totals(p["name"])) for p in peers]):
+        row = {"name": name, "self": is_self}
+        for m in PEER_ORG_METRICS:
+            def value(snap, m=m):
+                return totals(snap).get(m)
+            row[m] = (value(snaps[today]), value_on_or_before(snaps, d7, value), value_on_or_before(snaps, d30, value))
+        orgs.append(row)
+
+    out_groups = []
+    for g in groups:
+        ours = g.get("ours", [])
+        repos = []
+        for full in ours + [r for r in g.get("theirs", []) if r not in ours]:
+            # Our own repos are also in the main GitHub rows, which go back further.
+            def value(snap, full=full, metric="stars"):
+                v = snap.get(("peer", "repo", full, metric))
+                return v if v is not None else snap.get(("github", "repo", full, metric))
+            repos.append({"name": full, "ours": full in ours,
+                          "stars": (value(snaps[today]), value_on_or_before(snaps, d7, value),
+                                    value_on_or_before(snaps, d30, value)),
+                          "forks": value(snaps[today], metric="forks")})
+        out_groups.append({"title": g.get("title", "Repos"), "repos": repos})
+    return {"self_name": cfg.get("name", "Sentient"), "orgs": orgs, "groups": out_groups}
+
+
+def summarize(history, today=None, cfg=None):
     snaps = snapshots(history)
     if not snaps:
         return None
@@ -243,10 +416,82 @@ def summarize(history, today=None):
                        "likes": now.get(("huggingface", kind, name, "likes"))})
     hf.sort(key=lambda r: ({"model": 0, "dataset": 1, "space": 2}[r["kind"]], -(r["all_time"] or 0), -(r["likes"] or 0)))
     return {"today": today, "d7": d7, "d30": d30, "totals": totals, "github": gh, "huggingface": hf,
-            "days": len(snaps)}
+            "days": len(snaps), "peers": summarize_peers(snaps, today, d7, d30, cfg or {})}
 
 
-def render_report(s):
+def rank_by_growth(rows, values):
+    """Rows sorted by 7-day growth (largest first); rows without it go last, biggest first."""
+    def key(r):
+        now, then = values(r)[:2]
+        g = growth(now, then)
+        return (g is None, -(g or 0), -(now or 0))
+    return sorted(rows, key=key)
+
+
+def standing(p, metric):
+    """(Sentient's place, number of orgs) by 7-day growth, or None if it can't be worked out yet."""
+    ranked = [r for r in p["orgs"] if growth(*r[metric][:2]) is not None]
+    me = [i for i, r in enumerate(rank_by_growth(ranked, lambda r: r[metric]), 1) if r["self"]]
+    return (me[0], len(ranked)) if me and len(ranked) > 1 else None
+
+
+def render_peers(p, notes=None):
+    me = p["self_name"]
+    lines = ["", "## Compared with peers", "",
+             "Growth is each change as a share of where it started, so big and small orgs compare fairly. "
+             f"Peers are counted the same way as {me}: public repos without forks, and downloads from "
+             "Hugging Face models and datasets.", ""]
+    places = []
+    for metric, label in (("github_stars", "GitHub star growth"), ("hf_downloads_all_time", "Hugging Face download growth")):
+        st = standing(p, metric)
+        if st:
+            places.append(f"**{ordinal(st[0])} of {st[1]}** for {label}")
+    if places:
+        lines += [f"Over the last 7 days, {me} ranks " + " and ".join(places) + ".", ""]
+    else:
+        lines += ["Growth columns fill in once there are 7 days of peer history.", ""]
+
+    def org_cell(r):
+        return f"**{r['name']}**" if r["self"] else r["name"]
+
+    gh = [r for r in p["orgs"] if r["github_stars"][0] is not None]
+    if gh:
+        lines += ["### GitHub", "",
+                  "| Org | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Org followers |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        for r in rank_by_growth(gh, lambda r: r["github_stars"]):
+            n, n7, n30 = r["github_stars"]
+            lines.append(f"| {org_cell(r)} | {fmt(n)} | {fmt_delta(n, n7)} | {fmt_growth(n, n7)} "
+                         f"| {fmt_delta(n, n30)} | {fmt_growth(n, n30)} | {fmt(r['github_followers'][0])} |")
+        lines.append("")
+    hf = [r for r in p["orgs"] if r["hf_downloads_all_time"][0] is not None]
+    if hf:
+        lines += ["### Hugging Face", "",
+                  "| Org | Downloads, all time | All time, 7 days | Growth, 7 days | All time, 30 days | Growth, 30 days | Likes |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        for r in rank_by_growth(hf, lambda r: r["hf_downloads_all_time"]):
+            n, n7, n30 = r["hf_downloads_all_time"]
+            lines.append(f"| {org_cell(r)} | {fmt(n)} | {fmt_delta(n, n7)} | {fmt_growth(n, n7)} "
+                         f"| {fmt_delta(n, n30)} | {fmt_growth(n, n30)} | {fmt(r['hf_likes'][0])} |")
+        lines.append("")
+    for g in p["groups"]:
+        if not g["repos"]:
+            continue
+        lines += [f"### {g['title']}", "",
+                  "| Repo | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Forks |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        for r in rank_by_growth(g["repos"], lambda r: r["stars"]):
+            n, n7, n30 = r["stars"]
+            label = f"**{r['name']}**" if r["ours"] else r["name"]
+            lines.append(f"| [{label}](https://github.com/{r['name']}) | {fmt(n)} | {fmt_delta(n, n7)} "
+                         f"| {fmt_growth(n, n7)} | {fmt_delta(n, n30)} | {fmt_growth(n, n30)} | {fmt(r['forks'])} |")
+        lines.append("")
+    if notes:
+        lines += ["Some peer numbers couldn't be fetched today:", ""] + [f"- {n}" for n in notes] + [""]
+    return lines[:-1] if lines[-1] == "" else lines
+
+
+def render_report(s, notes=None):
     if not s:
         return "# Adoption report\n\nNo data yet. Run the workflow once to take the first snapshot.\n"
     lines = ["# Adoption report", "",
@@ -275,7 +520,11 @@ def render_report(s):
         for r in s["huggingface"]:
             lines.append(f"| [{r['name']}]({base[r['kind']]}{r['name']}) | {r['kind']} | {fmt(r['d30_downloads'])} "
                          f"| {fmt(r['all_time'])} | {r['d7']} | {r['d30']} | {fmt(r['likes'])} |")
-    lines += ["", "Raw data: [data/history.csv](data/history.csv), one row per day, item and number.", ""]
+    raw = "Raw data: [data/history.csv](data/history.csv), one row per day, item and number."
+    if s.get("peers"):
+        lines += render_peers(s["peers"], notes)
+        raw += " Peer rows have `peer` in the source column."
+    lines += ["", raw, ""]
     return "\n".join(lines)
 
 
@@ -295,6 +544,12 @@ def render_email(s):
     if movers:
         parts += ['<p style="font:14px sans-serif;margin-top:16px">Repos that gained stars this week:</p>',
                   table(["Repo", "Stars", "Last 7 days"], [(r["name"], fmt(r["stars"]), r["d7"]) for r in movers])]
+    p = s.get("peers")
+    if p and p["orgs"]:
+        rows = [(r["name"], fmt_growth(*r["github_stars"][:2]), fmt_growth(*r["hf_downloads_all_time"][:2]))
+                for r in rank_by_growth(p["orgs"], lambda r: r["github_stars"])]
+        parts += ['<p style="font:14px sans-serif;margin-top:16px">Growth this week compared with peers:</p>',
+                  table(["Org", "GitHub stars", "Hugging Face downloads"], rows)]
     return "".join(parts)
 
 
@@ -325,9 +580,11 @@ def main(argv=None):
 
     history = load_history()
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    if not args.report:
+    cfg, notes = {}, []
+    if not args.report or os.path.exists(CONFIG):
         with open(CONFIG, encoding="utf-8") as f:
             cfg = json.load(f)
+    if not args.report:
         new, errors = [], []
         for label, fn in (("GitHub", github_rows), ("Hugging Face", huggingface_rows)):
             try:
@@ -337,13 +594,22 @@ def main(argv=None):
             except Exception as e:  # keep the other source's numbers
                 errors.append(f"{label}: {e}")
                 print(f"{label}: FAILED ({e})", file=sys.stderr)
+        if cfg.get("peers") or cfg.get("peer_repo_groups"):
+            try:  # peer problems are reported in REPORT.md but never fail the run
+                got, notes = peer_rows(cfg, today)
+                new += got
+                print(f"Peers: {len(got)} numbers")
+            except Exception as e:
+                notes = [f"Peers: {describe_error(e)}."]
+            for n in notes:
+                print(f"Peers: {n}", file=sys.stderr)
         if not new:
             sys.exit("Nothing fetched, history left unchanged.")
         history = merge(history, new, today)
         save_history(history)
-    summary = summarize(history)
+    summary = summarize(history, cfg=cfg)
     with open(REPORT, "w", encoding="utf-8") as f:
-        f.write(render_report(summary))
+        f.write(render_report(summary, notes))
     print(f"Report: {REPORT}")
     if summary and (args.email or dt.date.fromisoformat(summary["today"]).weekday() == 0):
         try:

@@ -1,6 +1,42 @@
 {
+  "name": "Sentient",
   "github_orgs": ["sentient-agi"],
   "github_extra_repos": [],
   "include_forks": false,
-  "huggingface_authors": ["SentientAGI"]
+  "huggingface_authors": ["SentientAGI"],
+
+  "peers": [
+    {"name": "Nous Research", "github_orgs": ["NousResearch"], "huggingface_authors": ["NousResearch"]},
+    {"name": "Prime Intellect", "github_orgs": ["PrimeIntellect-ai"], "huggingface_authors": ["PrimeIntellect"]},
+    {"name": "Gensyn", "github_orgs": ["gensyn-ai"], "huggingface_authors": ["Gensyn"]}
+  ],
+
+  "peer_repo_groups": [
+    {
+      "title": "Fingerprinting and model verification",
+      "ours": ["sentient-agi/OML-1.0-Fingerprinting"],
+      "theirs": [
+        "LUMIA-Group/HuRef",
+        "hengvt/ProFLingo",
+        "pasquini-dario/LLMmap",
+        "cnut1648/Model-Fingerprint",
+        "shaoshuo-ss/LeaFBench",
+        "i-gao/model-equality-testing",
+        "THU-BPM/MarkLLM",
+        "google-deepmind/synthid-text"
+      ]
+    },
+    {
+      "title": "Self-improving agents",
+      "ours": ["sentient-agi/EvoSkill"],
+      "theirs": [
+        "NousResearch/hermes-agent",
+        "gepa-ai/gepa",
+        "algorithmicsuperintelligence/openevolve",
+        "jennyzzt/dgm",
+        "ShengranHu/ADAS",
+        "MineDojo/Voyager"
+      ]
+    }
+  ]
 }

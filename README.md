@@ -5,6 +5,8 @@ Logs Sentient's public GitHub and Hugging Face numbers once a day and keeps a ru
 - **GitHub** (every public repo in `sentient-agi`): stars, forks, open issues and PRs, plus the org's followers.
 - **Hugging Face** (everything under `SentientAGI`): downloads over the last 30 days and all time for models and datasets, and likes for models, datasets and spaces.
 
+- **Peers**: the same numbers, totaled, for a few comparable orgs (Nous Research, Prime Intellect, Gensyn), plus stars for repos doing similar work to ours (fingerprinting and model verification, self-improving agents). The end of the report shows whether our growth is beating theirs.
+
 Each day's numbers are added to [`data/history.csv`](data/history.csv), and [`REPORT.md`](REPORT.md) is rewritten with totals and the change over the last 7 and 30 days. On Mondays it can also email you a weekly summary through Resend.
 
 It runs on GitHub Actions for free: unlimited in a public repo, or about 30 of the 2,000 free minutes a month in a private one.
@@ -39,8 +41,18 @@ Edit `config.json`:
 - `github_extra_repos`: single repos outside those orgs, as `owner/name`.
 - `include_forks`: `true` to also track the orgs' forks of other projects.
 - `huggingface_authors`: Hugging Face users or organizations.
+- `peers`: orgs to compare against. Each has a `name` for the report, and any of `github_orgs`, `github_repos` and `huggingface_authors`. Their totals are counted the same way as ours.
+- `peer_repo_groups`: single repos to compare, in groups. Each group has a `title`, `ours` (our repos, shown in bold) and `theirs`.
+
+To add a peer, copy one of the lines under `peers` and change the names. A name that's wrong doesn't break anything: the report lists it under "Some peer numbers couldn't be fetched today" so you can fix it.
+
+## Comparing with peers
+
+The "Compared with peers" section at the end of `REPORT.md` puts us next to each peer. Growth is each change as a share of where it started (for example +2.1% stars in 7 days), so a small org and a big one compare fairly. The orgs and repos in each table are sorted by 7-day growth, so the fastest-growing is on top, and the line above the tables says where we rank. Like our own change columns, growth fills in once peers have 7 days of history.
 
 ## Good to know
+
+- Peer numbers are saved in `data/history.csv` with `peer` in the source column, so they never count towards our own totals.
 
 - GitHub counts open pull requests as open issues, so that column holds both.
 - Hugging Face's "last 30 days" downloads is a rolling count, so it can go down. "All time" only goes up, so the 7- and 30-day changes use it.
