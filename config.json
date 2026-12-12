@@ -11,6 +11,35 @@
     {"name": "Gensyn", "github_orgs": ["gensyn-ai"], "huggingface_authors": ["Gensyn"]}
   ],
 
+  "launches": [
+    {"date": "2026-12-10", "name": "Provenance blog: Are you getting the AI model you paid for?",
+     "repos": ["sentient-agi/OML-1.0-Fingerprinting", "sentient-agi/mlprints"],
+     "source": "launch-day daily update, Dec 10"},
+    {"date": "2026-10-20", "name": "Fingerprinting Leaderboard and mlprints",
+     "repos": ["sentient-agi/OML-1.0-Fingerprinting", "sentient-agi/mlprints"],
+     "source": "Chainwire press release, Oct 20"},
+    {"date": "2026-10-19", "name": "EvoSkill v2", "repos": ["sentient-agi/EvoSkill"],
+     "source": "git tag v2.0.0 and arXiv paper, Oct 19"},
+    {"date": "2026-06-24", "name": "$42M open-source AGI builder program", "repos": "all",
+     "source": "The Next Web, Jun 24"},
+    {"date": "2026-06-15", "name": "EvoSkill v1.3 (Fireworks AI support)", "repos": ["sentient-agi/EvoSkill"],
+     "source": "git tag v1.3.0"},
+    {"date": "2026-05-06", "name": "EvoSkill v1.1", "repos": ["sentient-agi/EvoSkill"],
+     "source": "announced on X, May 6"},
+    {"date": "2026-03-03", "name": "EvoSkill paper", "repos": ["sentient-agi/EvoSkill"],
+     "source": "arXiv 2603.02766, Mar 3"},
+    {"date": "2026-02-19", "name": "Sentient Foundation launch", "repos": "all",
+     "source": "press release, Feb 19"},
+    {"date": "2025-09-16", "name": "GRID launch", "repos": "all",
+     "source": "The Block, Sep 16"},
+    {"date": "2025-09-10", "name": "ROMA", "repos": ["sentient-agi/ROMA"],
+     "source": "Product Hunt launch, Sep 10"},
+    {"date": "2025-04-02", "name": "Open Deep Search", "repos": ["sentient-agi/OpenDeepSearch"],
+     "source": "Cointelegraph, Apr 2"},
+    {"date": "2025-01-22", "name": "OML 1.0 Fingerprinting v0.1.0", "repos": ["sentient-agi/OML-1.0-Fingerprinting"],
+     "source": "git tag v0.1.0"}
+  ],
+
   "peer_repo_groups": [
     {
       "title": "Fingerprinting and model verification",

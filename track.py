@@ -4,7 +4,9 @@
 Reads config.json, pulls public numbers, appends today's snapshot to
 data/history.csv and rewrites REPORT.md with 7- and 30-day changes.
 If config.json lists peers, it also saves their totals and compares
-Sentient's growth with theirs at the end of REPORT.md.
+Sentient's growth with theirs at the end of REPORT.md. If it lists
+launches, the report also shows stars gained before and after each one,
+rebuilt from the date each stargazer starred the repo.
 Optionally emails a weekly summary through Resend.
 
 Standard library only. Usage:
@@ -230,6 +232,103 @@ def peer_rows(cfg, today, get=None):
             for metric, key in (("stars", "stargazers_count"), ("forks", "forks_count")):
                 rows.append([today, "peer", "repo", full, metric, int(r.get(key) or 0)])
     return rows, notes
+
+
+# ------------------------------------------------------------------ launches
+#
+# GitHub keeps the time each stargazer starred a repo, so stars before and
+# after a launch can be counted even for launches before the tracker started.
+# These dates are fetched fresh on each run and not saved.
+
+STAR_HISTORY_LIMIT = 40000   # GitHub stops paging stargazers around here
+
+
+def stargazer_dates(full, get=None):
+    """The UTC date (YYYY-MM-DD) each current stargazer starred `full`."""
+    get = get or http_get
+    headers = dict(github_headers(), Accept="application/vnd.github.star+json")
+    items = get_all(f"https://api.github.com/repos/{full}/stargazers?per_page=100", headers, get)
+    return [s["starred_at"][:10] for s in items if isinstance(s, dict) and s.get("starred_at")]
+
+
+def launch_repos(launch, own_repos):
+    repos = launch.get("repos", "all")
+    return sorted(own_repos) if repos == "all" else list(repos)
+
+
+def star_dates_for_launches(cfg, own_repos, stars_now, get=None):
+    """{repo: [dates]} for every repo a launch names, plus notes for any that failed."""
+    wanted = sorted({r for la in cfg.get("launches", []) for r in launch_repos(la, own_repos)})
+    dates, notes = {}, []
+    for full in wanted:
+        if (stars_now.get(full) or 0) > STAR_HISTORY_LIMIT:
+            notes.append(f"{full}: too many stars to rebuild its history from GitHub.")
+            continue
+        try:
+            dates[full] = stargazer_dates(full, get)
+        except Exception as e:
+            notes.append(f"{full}: star history {describe_error(e)}.")
+    return dates, notes
+
+
+def summarize_launches(cfg, star_dates, own_repos, today):
+    """Stars gained in the 7 and 30 days before and after each launch, newest launch first."""
+    t = dt.date.fromisoformat(today)
+    out = []
+    for la in sorted(cfg.get("launches", []), key=lambda la: la["date"], reverse=True):
+        d = dt.date.fromisoformat(la["date"])
+        repos = launch_repos(la, own_repos)
+        have = [r for r in repos if r in star_dates]
+        days = [dt.date.fromisoformat(x) for r in have for x in star_dates[r]]
+        row = {"date": la["date"], "name": la["name"], "all": la.get("repos", "all") == "all",
+               "repos": repos, "missing": [r for r in repos if r not in star_dates], "future": d > t}
+        for n in (7, 30):
+            days_after = max(0, min(n, (t - d).days + 1))
+            row[f"before{n}"] = sum(1 for x in days if d - dt.timedelta(days=n) <= x < d)
+            row[f"after{n}"] = sum(1 for x in days if d <= x < d + dt.timedelta(days=days_after))
+            row[f"days_after{n}"] = days_after
+        out.append(row)
+    return out
+
+
+def fmt_rate_change(before, after, days_before, days_after):
+    """After-launch daily rate compared with the daily rate before, like 3.2×."""
+    if days_after <= 0:
+        return "—"
+    if before == 0:
+        return "new" if after else "—"
+    return f"{(after / days_after) / (before / days_before):.1f}×"
+
+
+def render_launches(launches, notes=None):
+    lines = ["", "## Launches", "",
+             "Stars gained in the days before and after each launch. They're rebuilt from the date each current "
+             "stargazer starred the repo, so they go back before the tracker started; people who later removed "
+             "their star aren't counted. \"Daily rate\" compares stars per day after the launch with stars per day "
+             "before it, so a launch that's only a few days old still compares fairly.", "",
+             "| Date | Launch | Repos | Stars, 7 days before | Stars, 7 days after | Daily rate, 7 days "
+             "| Stars, 30 days before | Stars, 30 days after | Daily rate, 30 days |",
+             "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for r in launches:
+        if r["future"]:
+            continue
+        repos = "All repos" if r["all"] else ", ".join(x.split("/", 1)[-1] for x in r["repos"])
+        cells = []
+        for n in (7, 30):
+            after = fmt(r[f"after{n}"])
+            if r[f"days_after{n}"] < n:
+                after += f" ({r[f'days_after{n}']} of {n} days so far)"
+            cells += [fmt(r[f"before{n}"]), after,
+                      fmt_rate_change(r[f"before{n}"], r[f"after{n}"], n, r[f"days_after{n}"])]
+        lines.append(f"| {r['date']} | {r['name']} | {repos} | " + " | ".join(cells) + " |")
+    missing = sorted({m for r in launches for m in r["missing"]})
+    notes = list(notes or [])
+    if missing and not notes:
+        notes = [f"{m}: no star history this run." for m in missing]
+    if notes:
+        lines += ["", "Star history couldn't be fetched for some repos, so their launches are undercounted:", ""]
+        lines += [f"- {n}" for n in notes]
+    return lines
 
 
 # ------------------------------------------------------------------- history
@@ -491,7 +590,7 @@ def render_peers(p, notes=None):
     return lines[:-1] if lines[-1] == "" else lines
 
 
-def render_report(s, notes=None):
+def render_report(s, notes=None, launches=None, launch_notes=None):
     if not s:
         return "# Adoption report\n\nNo data yet. Run the workflow once to take the first snapshot.\n"
     lines = ["# Adoption report", "",
@@ -521,6 +620,8 @@ def render_report(s, notes=None):
             lines.append(f"| [{r['name']}]({base[r['kind']]}{r['name']}) | {r['kind']} | {fmt(r['d30_downloads'])} "
                          f"| {fmt(r['all_time'])} | {r['d7']} | {r['d30']} | {fmt(r['likes'])} |")
     raw = "Raw data: [data/history.csv](data/history.csv), one row per day, item and number."
+    if launches:
+        lines += render_launches(launches, launch_notes)
     if s.get("peers"):
         lines += render_peers(s["peers"], notes)
         raw += " Peer rows have `peer` in the source column."
@@ -608,8 +709,21 @@ def main(argv=None):
         history = merge(history, new, today)
         save_history(history)
     summary = summarize(history, cfg=cfg)
+    launches = launch_notes = None
+    if summary and cfg.get("launches") and not args.report:
+        try:  # like peers, launch problems are reported but never fail the run
+            # Our repos and their stars, from the newest snapshot that has them.
+            snap = snapshots(history)
+            latest = max(d for d in snap if any(k[0] == "github" and k[1] == "repo" for k in snap[d]))
+            stars_now = {k[2]: v for k, v in snap[latest].items()
+                         if k[0] == "github" and k[1] == "repo" and k[3] == "stars"}
+            star_dates, launch_notes = star_dates_for_launches(cfg, list(stars_now), stars_now)
+            launches = summarize_launches(cfg, star_dates, list(stars_now), today)
+            print(f"Launches: star history for {len(star_dates)} repos")
+        except Exception as e:
+            print(f"Launches: FAILED ({describe_error(e)})", file=sys.stderr)
     with open(REPORT, "w", encoding="utf-8") as f:
-        f.write(render_report(summary, notes))
+        f.write(render_report(summary, notes, launches, launch_notes))
     print(f"Report: {REPORT}")
     if summary and (args.email or dt.date.fromisoformat(summary["today"]).weekday() == 0):
         try:

@@ -43,6 +43,16 @@ Edit `config.json`:
 - `huggingface_authors`: Hugging Face users or organizations.
 - `peers`: orgs to compare against. Each has a `name` for the report, and any of `github_orgs`, `github_repos` and `huggingface_authors`. Their totals are counted the same way as ours.
 - `peer_repo_groups`: single repos to compare, in groups. Each group has a `title`, `ours` (our repos, shown in bold) and `theirs`.
+- `launches`: our launches, each with a `date` (YYYY-MM-DD), a `name`, the `repos` it was about (or `"all"` for org-wide news) and a `source` saying where the date came from. Add a line before or on the day of each new launch.
+
+## Launches
+
+The "Launches" section shows how many stars the launch's repos gained in the 7 and 30 days before each launch and after it. It works for launches from before the tracker started too, because GitHub keeps the date each person starred a repo. The tracker fetches those dates on every run and doesn't save them. Two things to know:
+
+- People who starred and later removed their star aren't counted, so older numbers can be slightly low.
+- "Daily rate" compares stars per day after the launch with stars per day before it, so a launch from 3 days ago already compares fairly. A rate of 3.0× means stars came in three times as fast after the launch.
+
+Only GitHub stars go back in time. Hugging Face doesn't publish download history, so downloads, followers and peer comparisons start on the tracker's first day.
 
 To add a peer, copy one of the lines under `peers` and change the names. A name that's wrong doesn't break anything: the report lists it under "Some peer numbers couldn't be fetched today" so you can fix it.
 
