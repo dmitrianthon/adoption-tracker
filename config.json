@@ -40,11 +40,22 @@
      "source": "git tag v0.1.0"}
   ],
 
+  "star_history_repos": [
+    "sentient-agi/OML-1.0-Fingerprinting",
+    "AI45Lab/REEF",
+    "cnut1648/Model-Fingerprint",
+    "LUMIA-Group/HuRef",
+    "hengvt/ProFLingo"
+  ],
+
   "peer_repo_groups": [
     {
       "title": "Fingerprinting and model verification",
       "ours": ["sentient-agi/OML-1.0-Fingerprinting"],
       "theirs": [
+        "Ikaleio/dubias",
+        "unclecode/modelprint",
+        "AI45Lab/REEF",
         "LUMIA-Group/HuRef",
         "hengvt/ProFLingo",
         "pasquini-dario/LLMmap",

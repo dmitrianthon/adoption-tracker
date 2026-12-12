@@ -6,7 +6,8 @@ data/history.csv and rewrites REPORT.md with 7- and 30-day changes.
 If config.json lists peers, it also saves their totals and compares
 Sentient's growth with theirs at the end of REPORT.md. If it lists
 launches, the report also shows stars gained before and after each one,
-rebuilt from the date each stargazer starred the repo.
+from GitHub's daily star history, and the repos in star_history_repos get
+their full star history saved to data/star_history.csv for charts.
 Optionally emails a weekly summary through Resend.
 
 Standard library only. Usage:
@@ -16,6 +17,7 @@ Standard library only. Usage:
 
 Environment (all optional):
   GITHUB_TOKEN       raises GitHub's rate limit (the workflow passes it in)
+  STAR_HISTORY_TOKEN a personal access token for star history, if GITHUB_TOKEN is refused
   HF_TOKEN           only needed for private Hugging Face repos
   RESEND_API_KEY, REPORT_EMAIL_TO, REPORT_EMAIL_FROM   turn on the weekly email
 """
@@ -52,8 +54,12 @@ def http_get(url, headers=None):
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return json.loads(resp.read().decode("utf-8")), resp.headers.get("Link", "")
         except urllib.error.HTTPError as e:
+            try:  # keep GitHub's own explanation for the report
+                e.detail = json.loads(e.read().decode("utf-8")).get("message", "")
+            except Exception:
+                e.detail = ""
             last = e
-            if e.code in (401, 403, 404):
+            if e.code in (401, 403, 404, 410, 422):
                 raise
         except (urllib.error.URLError, TimeoutError) as e:
             last = e
@@ -179,11 +185,13 @@ def org_totals(items):
 
 def describe_error(e):
     if isinstance(e, urllib.error.HTTPError):
+        detail = (getattr(e, "detail", "") or "").strip()
         if e.code == 404:
             return "not found (404); check the name in config.json"
-        if e.code == 403:
-            return "refused (403), probably a rate limit; it should work on the next run"
-        return f"failed (HTTP {e.code})"
+        if e.code in (403, 429) and "rate limit" in detail.lower():
+            return f"refused ({e.code}) by GitHub's rate limit; it should work on the next run"
+        said = f': GitHub said "{detail}"' if detail else ""
+        return f"refused ({e.code}){said}" if e.code in (401, 403) else f"failed (HTTP {e.code}){said}"
     return f"failed ({e or e.__class__.__name__})"
 
 
@@ -236,19 +244,39 @@ def peer_rows(cfg, today, get=None):
 
 # ------------------------------------------------------------------ launches
 #
-# GitHub keeps the time each stargazer starred a repo, so stars before and
-# after a launch can be counted even for launches before the tracker started.
-# These dates are fetched fresh on each run and not saved.
+# GitHub's star history endpoint gives the stars each public repo gained on
+# every day since it was created, so stars before and after a launch can be
+# counted even for launches before the tracker started. (Since June 2026 the
+# older list of stargazers only answers a repo's own admins and collaborators.)
 
-STAR_HISTORY_LIMIT = 40000   # GitHub stops paging stargazers around here
+STAR_HISTORY_PAGE = 30    # weeks per page, the most the endpoint returns
+STAR_HISTORY_PAGES = 100  # the endpoint's page limit
 
 
-def stargazer_dates(full, get=None):
-    """The UTC date (YYYY-MM-DD) each current stargazer starred `full`."""
+def star_headers():
+    """GitHub headers for star history: STAR_HISTORY_TOKEN if set, else GITHUB_TOKEN."""
+    headers = github_headers()
+    if os.environ.get("STAR_HISTORY_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["STAR_HISTORY_TOKEN"]
+    return headers
+
+
+def star_history(full, today=None, get=None):
+    """Stars `full` gained each day, oldest first, as [("YYYY-MM-DD", n)]. Days after `today` are dropped."""
     get = get or http_get
-    headers = dict(github_headers(), Accept="application/vnd.github.star+json")
-    items = get_all(f"https://api.github.com/repos/{full}/stargazers?per_page=100", headers, get)
-    return [s["starred_at"][:10] for s in items if isinstance(s, dict) and s.get("starred_at")]
+    by_day = {}
+    for page in range(1, STAR_HISTORY_PAGES + 1):
+        weeks, _ = get(f"https://api.github.com/repos/{full}/stargazers/history"
+                       f"?per_page={STAR_HISTORY_PAGE}&page={page}", star_headers())
+        if not weeks:
+            break
+        for w in weeks:   # newest week first; each week starts on a Sunday (UTC)
+            start = dt.datetime.fromtimestamp(int(w["week"]), dt.timezone.utc).date()
+            for i, n in enumerate(w.get("days") or []):
+                by_day[(start + dt.timedelta(days=i)).isoformat()] = int(n or 0)
+        if len(weeks) < STAR_HISTORY_PAGE:
+            break
+    return sorted((d, n) for d, n in by_day.items() if not today or d <= today)
 
 
 def launch_repos(launch, own_repos):
@@ -256,39 +284,56 @@ def launch_repos(launch, own_repos):
     return sorted(own_repos) if repos == "all" else list(repos)
 
 
-def star_dates_for_launches(cfg, own_repos, stars_now, get=None):
-    """{repo: [dates]} for every repo a launch names, plus notes for any that failed."""
-    wanted = sorted({r for la in cfg.get("launches", []) for r in launch_repos(la, own_repos)})
-    dates, notes = {}, []
-    for full in wanted:
-        if (stars_now.get(full) or 0) > STAR_HISTORY_LIMIT:
-            notes.append(f"{full}: too many stars to rebuild its history from GitHub.")
-            continue
+def fetch_star_histories(repos, today, get=None):
+    """{repo: [(date, n)]} for each repo, plus notes for any that failed."""
+    series, notes = {}, []
+    for full in sorted(set(repos)):
         try:
-            dates[full] = stargazer_dates(full, get)
+            series[full] = star_history(full, today, get)
         except Exception as e:
             notes.append(f"{full}: star history {describe_error(e)}.")
-    return dates, notes
+    return series, notes
 
 
-def summarize_launches(cfg, star_dates, own_repos, today):
+def star_history_repos(cfg, own_repos):
+    """Every repo a launch names, plus the repos to save for charts."""
+    wanted = {r for la in cfg.get("launches", []) for r in launch_repos(la, own_repos)}
+    return sorted(wanted | set(cfg.get("star_history_repos", [])))
+
+
+def summarize_launches(cfg, series, own_repos, today):
     """Stars gained in the 7 and 30 days before and after each launch, newest launch first."""
     t = dt.date.fromisoformat(today)
     out = []
     for la in sorted(cfg.get("launches", []), key=lambda la: la["date"], reverse=True):
         d = dt.date.fromisoformat(la["date"])
         repos = launch_repos(la, own_repos)
-        have = [r for r in repos if r in star_dates]
-        days = [dt.date.fromisoformat(x) for r in have for x in star_dates[r]]
+        days = [(dt.date.fromisoformat(x), n) for r in repos if r in series for x, n in series[r]]
         row = {"date": la["date"], "name": la["name"], "all": la.get("repos", "all") == "all",
-               "repos": repos, "missing": [r for r in repos if r not in star_dates], "future": d > t}
-        for n in (7, 30):
-            days_after = max(0, min(n, (t - d).days + 1))
-            row[f"before{n}"] = sum(1 for x in days if d - dt.timedelta(days=n) <= x < d)
-            row[f"after{n}"] = sum(1 for x in days if d <= x < d + dt.timedelta(days=days_after))
-            row[f"days_after{n}"] = days_after
+               "repos": repos, "missing": [r for r in repos if r not in series], "future": d > t}
+        for k in (7, 30):
+            days_after = max(0, min(k, (t - d).days + 1))
+            row[f"before{k}"] = sum(n for x, n in days if d - dt.timedelta(days=k) <= x < d)
+            row[f"after{k}"] = sum(n for x, n in days if d <= x < d + dt.timedelta(days=days_after))
+            row[f"days_after{k}"] = days_after
         out.append(row)
     return out
+
+
+STAR_HISTORY_CSV = os.path.join(HERE, "data", "star_history.csv")
+
+
+def save_star_history(series, repos, path=STAR_HISTORY_CSV):
+    """Write one row per repo per day: stars gained that day and the running total."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["repo", "date", "new_stars", "total_stars"])
+        for full in repos:
+            total = 0
+            for d, n in series.get(full, []):
+                total += n
+                w.writerow([full, d, n, total])
 
 
 def fmt_rate_change(before, after, days_before, days_after):
@@ -302,10 +347,9 @@ def fmt_rate_change(before, after, days_before, days_after):
 
 def render_launches(launches, notes=None):
     lines = ["", "## Launches", "",
-             "Stars gained in the days before and after each launch. They're rebuilt from the date each current "
-             "stargazer starred the repo, so they go back before the tracker started; people who later removed "
-             "their star aren't counted. \"Daily rate\" compares stars per day after the launch with stars per day "
-             "before it, so a launch that's only a few days old still compares fairly.", "",
+             "Stars gained in the days before and after each launch, from GitHub's daily star counts, so they go "
+             "back before the tracker started. \"Daily rate\" compares stars per day after the launch with stars "
+             "per day before it, so a launch that's only a few days old still compares fairly.", "",
              "| Date | Launch | Repos | Stars, 7 days before | Stars, 7 days after | Daily rate, 7 days "
              "| Stars, 30 days before | Stars, 30 days after | Daily rate, 30 days |",
              "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
@@ -710,18 +754,22 @@ def main(argv=None):
         save_history(history)
     summary = summarize(history, cfg=cfg)
     launches = launch_notes = None
-    if summary and cfg.get("launches") and not args.report:
-        try:  # like peers, launch problems are reported but never fail the run
-            # Our repos and their stars, from the newest snapshot that has them.
+    if summary and (cfg.get("launches") or cfg.get("star_history_repos")) and not args.report:
+        try:  # like peers, star history problems are reported but never fail the run
+            # Our repos, from the newest snapshot that has them.
             snap = snapshots(history)
             latest = max(d for d in snap if any(k[0] == "github" and k[1] == "repo" for k in snap[d]))
-            stars_now = {k[2]: v for k, v in snap[latest].items()
-                         if k[0] == "github" and k[1] == "repo" and k[3] == "stars"}
-            star_dates, launch_notes = star_dates_for_launches(cfg, list(stars_now), stars_now)
-            launches = summarize_launches(cfg, star_dates, list(stars_now), today)
-            print(f"Launches: star history for {len(star_dates)} repos")
+            own = sorted({k[2] for k in snap[latest] if k[0] == "github" and k[1] == "repo"})
+            series, launch_notes = fetch_star_histories(star_history_repos(cfg, own), today)
+            print(f"Star history: {len(series)} repos")
+            if cfg.get("launches"):
+                launches = summarize_launches(cfg, series, own, today)
+            if cfg.get("star_history_repos"):
+                save_star_history(series, cfg["star_history_repos"])
+            for n in launch_notes:
+                print(f"Star history: {n}", file=sys.stderr)
         except Exception as e:
-            print(f"Launches: FAILED ({describe_error(e)})", file=sys.stderr)
+            print(f"Star history: FAILED ({describe_error(e)})", file=sys.stderr)
     with open(REPORT, "w", encoding="utf-8") as f:
         f.write(render_report(summary, notes, launches, launch_notes))
     print(f"Report: {REPORT}")

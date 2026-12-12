@@ -43,14 +43,16 @@ Edit `config.json`:
 - `huggingface_authors`: Hugging Face users or organizations.
 - `peers`: orgs to compare against. Each has a `name` for the report, and any of `github_orgs`, `github_repos` and `huggingface_authors`. Their totals are counted the same way as ours.
 - `peer_repo_groups`: single repos to compare, in groups. Each group has a `title`, `ours` (our repos, shown in bold) and `theirs`.
+- `star_history_repos`: repos whose full star history is saved to `data/star_history.csv`, for charts.
 - `launches`: our launches, each with a `date` (YYYY-MM-DD), a `name`, the `repos` it was about (or `"all"` for org-wide news) and a `source` saying where the date came from. Add a line before or on the day of each new launch.
 
 ## Launches
 
-The "Launches" section shows how many stars the launch's repos gained in the 7 and 30 days before each launch and after it. It works for launches from before the tracker started too, because GitHub keeps the date each person starred a repo. The tracker fetches those dates on every run and doesn't save them. Two things to know:
+The "Launches" section shows how many stars the launch's repos gained in the 7 and 30 days before each launch and after it. It works for launches from before the tracker started too, because GitHub's star history endpoint gives the stars any public repo gained on each day since it was created. The tracker fetches that on every run. "Daily rate" compares stars per day after the launch with stars per day before it, so a launch from 3 days ago already compares fairly. A rate of 3.0× means stars came in three times as fast after the launch.
 
-- People who starred and later removed their star aren't counted, so older numbers can be slightly low.
-- "Daily rate" compares stars per day after the launch with stars per day before it, so a launch from 3 days ago already compares fairly. A rate of 3.0× means stars came in three times as fast after the launch.
+The repos in `star_history_repos` also get their full day-by-day star history saved to [`data/star_history.csv`](data/star_history.csv) (repo, date, stars gained that day, running total), for star history charts.
+
+If the report says star history was refused, GitHub isn't accepting the workflow's own token for it. Create a fine-grained personal access token (Settings → Developer settings → Fine-grained tokens, repository access "Public repositories", no permissions) and add it as a secret named `STAR_HISTORY_TOKEN`, the same way as `RESEND_API_KEY` below. The tracker then uses it for star history.
 
 Only GitHub stars go back in time. Hugging Face doesn't publish download history, so downloads, followers and peer comparisons start on the tracker's first day.
 
