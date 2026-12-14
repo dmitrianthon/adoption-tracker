@@ -387,7 +387,7 @@ date,source,kind,name,metric,value
 2026-12-14,github,repo,sentient-agi/CryptoAnalystBench,stars,14
 2026-12-14,github,repo,sentient-agi/EvoSkill,forks,150
 2026-12-14,github,repo,sentient-agi/EvoSkill,open_issues_and_prs,21
-2026-12-14,github,repo,sentient-agi/EvoSkill,stars,1371
+2026-12-14,github,repo,sentient-agi/EvoSkill,stars,1372
 2026-12-14,github,repo,sentient-agi/OML-1.0-Fingerprinting,forks,233
 2026-12-14,github,repo,sentient-agi/OML-1.0-Fingerprinting,open_issues_and_prs,11
 2026-12-14,github,repo,sentient-agi/OML-1.0-Fingerprinting,stars,3486
@@ -471,18 +471,18 @@ date,source,kind,name,metric,value
 2026-12-14,peer,org,Gensyn,hf_downloads_all_time,43682465
 2026-12-14,peer,org,Gensyn,hf_items,10
 2026-12-14,peer,org,Gensyn,hf_likes,85
-2026-12-14,peer,org,Nous Research,github_followers,11067
-2026-12-14,peer,org,Nous Research,github_forks,65913
+2026-12-14,peer,org,Nous Research,github_followers,11076
+2026-12-14,peer,org,Nous Research,github_forks,65925
 2026-12-14,peer,org,Nous Research,github_repos,70
-2026-12-14,peer,org,Nous Research,github_stars,290299
+2026-12-14,peer,org,Nous Research,github_stars,290400
 2026-12-14,peer,org,Nous Research,hf_downloads_30d,1211201
 2026-12-14,peer,org,Nous Research,hf_downloads_all_time,68521298
 2026-12-14,peer,org,Nous Research,hf_items,169
-2026-12-14,peer,org,Nous Research,hf_likes,14335
-2026-12-14,peer,org,Prime Intellect,github_followers,1636
-2026-12-14,peer,org,Prime Intellect,github_forks,4625
-2026-12-14,peer,org,Prime Intellect,github_repos,46
-2026-12-14,peer,org,Prime Intellect,github_stars,33732
+2026-12-14,peer,org,Nous Research,hf_likes,14338
+2026-12-14,peer,org,Prime Intellect,github_followers,1637
+2026-12-14,peer,org,Prime Intellect,github_forks,4590
+2026-12-14,peer,org,Prime Intellect,github_repos,26
+2026-12-14,peer,org,Prime Intellect,github_stars,33410
 2026-12-14,peer,org,Prime Intellect,hf_downloads_30d,214649
 2026-12-14,peer,org,Prime Intellect,hf_downloads_all_time,4705983
 2026-12-14,peer,org,Prime Intellect,hf_items,137
@@ -490,23 +490,23 @@ date,source,kind,name,metric,value
 2026-12-14,peer,repo,AI45Lab/REEF,forks,10
 2026-12-14,peer,repo,AI45Lab/REEF,stars,80
 2026-12-14,peer,repo,Ikaleio/dubias,forks,153
-2026-12-14,peer,repo,Ikaleio/dubias,stars,3950
+2026-12-14,peer,repo,Ikaleio/dubias,stars,3969
 2026-12-14,peer,repo,LUMIA-Group/HuRef,forks,3
 2026-12-14,peer,repo,LUMIA-Group/HuRef,stars,15
 2026-12-14,peer,repo,MineDojo/Voyager,forks,710
 2026-12-14,peer,repo,MineDojo/Voyager,stars,7369
-2026-12-14,peer,repo,NousResearch/hermes-agent,forks,62442
-2026-12-14,peer,repo,NousResearch/hermes-agent,stars,271672
+2026-12-14,peer,repo,NousResearch/hermes-agent,forks,62451
+2026-12-14,peer,repo,NousResearch/hermes-agent,stars,271761
 2026-12-14,peer,repo,ShengranHu/ADAS,forks,242
 2026-12-14,peer,repo,ShengranHu/ADAS,stars,1676
 2026-12-14,peer,repo,THU-BPM/MarkLLM,forks,100
 2026-12-14,peer,repo,THU-BPM/MarkLLM,stars,1100
 2026-12-14,peer,repo,algorithmicsuperintelligence/openevolve,forks,1263
-2026-12-14,peer,repo,algorithmicsuperintelligence/openevolve,stars,8009
+2026-12-14,peer,repo,algorithmicsuperintelligence/openevolve,stars,8010
 2026-12-14,peer,repo,cnut1648/Model-Fingerprint,forks,8
 2026-12-14,peer,repo,cnut1648/Model-Fingerprint,stars,52
 2026-12-14,peer,repo,gepa-ai/gepa,forks,661
-2026-12-14,peer,repo,gepa-ai/gepa,stars,7813
+2026-12-14,peer,repo,gepa-ai/gepa,stars,7816
 2026-12-14,peer,repo,google-deepmind/synthid-text,forks,119
 2026-12-14,peer,repo,google-deepmind/synthid-text,stars,1278
 2026-12-14,peer,repo,hengvt/ProFLingo,forks,0
@@ -518,7 +518,7 @@ date,source,kind,name,metric,value
 2026-12-14,peer,repo,pasquini-dario/LLMmap,forks,54
 2026-12-14,peer,repo,pasquini-dario/LLMmap,stars,527
 2026-12-14,peer,repo,sentient-agi/EvoSkill,forks,150
-2026-12-14,peer,repo,sentient-agi/EvoSkill,stars,1371
+2026-12-14,peer,repo,sentient-agi/EvoSkill,stars,1372
 2026-12-14,peer,repo,sentient-agi/OML-1.0-Fingerprinting,forks,233
 2026-12-14,peer,repo,sentient-agi/OML-1.0-Fingerprinting,stars,3486
 2026-12-14,peer,repo,shaoshuo-ss/LeaFBench,forks,3
