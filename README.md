@@ -11,6 +11,12 @@ Each day's numbers are added to [`data/history.csv`](data/history.csv), and [`RE
 
 It runs on GitHub Actions for free: unlimited in a public repo, or about 30 of the 2,000 free minutes a month in a private one.
 
+## How it works
+
+![How the adoption tracker works, from the daily run to planning the next launch](workflow.png)
+
+Every day the tracker collects the numbers, builds the report, saves it here and shares it. The team then uses it to plan the next launch. Click the picture to see it full size.
+
 ## Set it up (in the browser)
 
 1. **Create a repo** on GitHub, for example `adoption-tracker`. Public keeps it free with no limits, and every number it logs is public anyway.
