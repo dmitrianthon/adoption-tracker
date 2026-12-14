@@ -43,8 +43,29 @@ Edit `config.json`:
 - `huggingface_authors`: Hugging Face users or organizations.
 - `peers`: orgs to compare against. Each has a `name` for the report, and any of `github_orgs`, `github_repos` and `huggingface_authors`. Their totals are counted the same way as ours.
 - `peer_repo_groups`: single repos to compare, in groups. Each group has a `title`, `ours` (our repos, shown in bold) and `theirs`.
-- `star_history_repos`: repos whose full star history is saved to `data/star_history.csv`, for charts.
-- `launches`: our launches, each with a `date` (YYYY-MM-DD), a `name`, the `repos` it was about (or `"all"` for org-wide news) and a `source` saying where the date came from. Add a line before or on the day of each new launch.
+- `star_history_repos`: repos whose full star history is saved to `data/star_history.csv`.
+- `charts`: the charts to draw (see Charts below).
+- `launches`: our launches, each with a `date` (YYYY-MM-DD), a `name`, a `short` name for chart labels, the `repos` it was about (or `"all"` for org-wide news) and a `source` saying where the date came from. Add a line before or on the day of each new launch.
+
+## Charts
+
+The "Charts" section, right after the totals, is drawn fresh on every run in the hand-drawn style of star-history.com, with Sentient in red and others from black to grey by size. The charts are SVG files in [`data/charts/`](data/charts), so you can also download them or drop them into a doc or post. There are three groups:
+
+- **Sentient on GitHub:** all our repos' stars added up over time, with launches from `launches` marked as dashed lines (each launch's `short` name is the label), and our five biggest repos side by side. These come from GitHub's daily star history, so they go back to each repo's first star.
+- **Tracked daily:** forks, org followers, Hugging Face downloads (all time and last 30 days) and likes. GitHub and Hugging Face don't publish the history of these, so they start on the tracker's first day and fill in as days are added. The scale fits the numbers, so small day-to-day changes show.
+- **Compared with peers:** our growth next to each peer's, as a percentage since the first day all of them were tracked (so big and small orgs compare fairly), and star history charts for chosen repos on a log scale (each step up is 10× more stars, so small repos stay visible next to big ones).
+
+Each entry in `charts` has a `title`, a `file` name and a `kind`:
+
+| kind | Draws | Also needs |
+| --- | --- | --- |
+| `stars_total` | All our repos' stars added up, with launches marked | `launches: false` to hide the markers |
+| `stars_by_repo` | Our biggest repos' stars | `top`: how many (default 5) |
+| `metric` | One of our daily totals | `metric`: `github_forks`, `github_followers`, `hf_downloads_all_time`, `hf_downloads_30d` or `hf_likes` |
+| `peers` | Our growth and each peer's | `metric`: `github_stars` or any of the above |
+| `star_history` | Stars over time for any repos | `repos`, and `ours` for the repos drawn in red |
+
+The handwriting font is Patrick Hand (SIL Open Font License). Each run asks Google Fonts for just the letters the charts use and builds them into the files, so they look the same everywhere. If that fails, the charts fall back to Comic Sans.
 
 ## Launches
 

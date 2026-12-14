@@ -1,8 +1,12 @@
 {
   "name": "Sentient",
+
   "github_orgs": ["sentient-agi"],
+
   "github_extra_repos": [],
+
   "include_forks": false,
+
   "huggingface_authors": ["SentientAGI"],
 
   "peers": [
@@ -12,46 +16,44 @@
   ],
 
   "launches": [
-    {"date": "2026-12-10", "name": "Provenance blog: Are you getting the AI model you paid for?",
-     "repos": ["sentient-agi/OML-1.0-Fingerprinting", "sentient-agi/mlprints"],
-     "source": "launch-day daily update, Dec 10"},
-    {"date": "2026-10-20", "name": "Fingerprinting Leaderboard and mlprints",
-     "repos": ["sentient-agi/OML-1.0-Fingerprinting", "sentient-agi/mlprints"],
-     "source": "Chainwire press release, Oct 20"},
-    {"date": "2026-10-19", "name": "EvoSkill v2", "repos": ["sentient-agi/EvoSkill"],
-     "source": "git tag v2.0.0 and arXiv paper, Oct 19"},
-    {"date": "2026-06-24", "name": "$42M open-source AGI builder program", "repos": "all",
-     "source": "The Next Web, Jun 24"},
-    {"date": "2026-06-15", "name": "EvoSkill v1.3 (Fireworks AI support)", "repos": ["sentient-agi/EvoSkill"],
-     "source": "git tag v1.3.0"},
-    {"date": "2026-05-06", "name": "EvoSkill v1.1", "repos": ["sentient-agi/EvoSkill"],
-     "source": "announced on X, May 6"},
-    {"date": "2026-03-03", "name": "EvoSkill paper", "repos": ["sentient-agi/EvoSkill"],
-     "source": "arXiv 2603.02766, Mar 3"},
-    {"date": "2026-02-19", "name": "Sentient Foundation launch", "repos": "all",
-     "source": "press release, Feb 19"},
-    {"date": "2025-09-16", "name": "GRID launch", "repos": "all",
-     "source": "The Block, Sep 16"},
-    {"date": "2025-09-10", "name": "ROMA", "repos": ["sentient-agi/ROMA"],
-     "source": "Product Hunt launch, Sep 10"},
-    {"date": "2025-04-02", "name": "Open Deep Search", "repos": ["sentient-agi/OpenDeepSearch"],
-     "source": "Cointelegraph, Apr 2"},
-    {"date": "2025-01-22", "name": "OML 1.0 Fingerprinting v0.1.0", "repos": ["sentient-agi/OML-1.0-Fingerprinting"],
-     "source": "git tag v0.1.0"}
+    {"date": "2026-12-10", "name": "Provenance blog: Are you getting the AI model you paid for?", "repos": ["sentient-agi/OML-1.0-Fingerprinting", "sentient-agi/mlprints"], "source": "launch-day daily update, Dec 10", "short": "Provenance blog"},
+    {"date": "2026-10-20", "name": "Fingerprinting Leaderboard and mlprints", "repos": ["sentient-agi/OML-1.0-Fingerprinting", "sentient-agi/mlprints"], "source": "Chainwire press release, Oct 20", "short": "Leaderboard"},
+    {"date": "2026-10-19", "name": "EvoSkill v2", "repos": ["sentient-agi/EvoSkill"], "source": "git tag v2.0.0 and arXiv paper, Oct 19", "short": "EvoSkill v2"},
+    {"date": "2026-06-24", "name": "$42M open-source AGI builder program", "repos": "all", "source": "The Next Web, Jun 24", "short": "$42M program"},
+    {"date": "2026-06-15", "name": "EvoSkill v1.3 (Fireworks AI support)", "repos": ["sentient-agi/EvoSkill"], "source": "git tag v1.3.0", "short": "EvoSkill v1.3"},
+    {"date": "2026-05-06", "name": "EvoSkill v1.1", "repos": ["sentient-agi/EvoSkill"], "source": "announced on X, May 6", "short": "EvoSkill v1.1"},
+    {"date": "2026-03-03", "name": "EvoSkill paper", "repos": ["sentient-agi/EvoSkill"], "source": "arXiv 2603.02766, Mar 3", "short": "EvoSkill paper"},
+    {"date": "2026-02-19", "name": "Sentient Foundation launch", "repos": "all", "source": "press release, Feb 19", "short": "Foundation launch"},
+    {"date": "2025-09-16", "name": "GRID launch", "repos": "all", "source": "The Block, Sep 16", "short": "GRID"},
+    {"date": "2025-09-10", "name": "ROMA", "repos": ["sentient-agi/ROMA"], "source": "Product Hunt launch, Sep 10", "short": "ROMA"},
+    {"date": "2025-04-02", "name": "Open Deep Search", "repos": ["sentient-agi/OpenDeepSearch"], "source": "Cointelegraph, Apr 2", "short": "Open Deep Search"},
+    {"date": "2025-02-06", "name": "Dobby Fingerprints NFT mint (650K participants)", "short": "Dobby mint", "repos": ["sentient-agi/OML-1.0-Fingerprinting"], "source": "Chainwire press release, Feb 6, 2025"},
+    {"date": "2025-01-22", "name": "OML 1.0 Fingerprinting v0.1.0", "repos": ["sentient-agi/OML-1.0-Fingerprinting"], "source": "git tag v0.1.0", "short": "OML v0.1.0"}
   ],
 
-  "star_history_repos": [
-    "sentient-agi/OML-1.0-Fingerprinting",
-    "AI45Lab/REEF",
-    "cnut1648/Model-Fingerprint",
-    "LUMIA-Group/HuRef",
-    "hengvt/ProFLingo"
+  "star_history_repos": ["sentient-agi/OML-1.0-Fingerprinting", "AI45Lab/REEF", "cnut1648/Model-Fingerprint", "LUMIA-Group/HuRef", "hengvt/ProFLingo"],
+
+  "charts": [
+    {"kind": "stars_total", "title": "GitHub stars, all Sentient repos", "file": "sentient-stars.svg"},
+    {"kind": "stars_by_repo", "title": "GitHub stars, top 5 Sentient repos", "file": "sentient-top-repos.svg", "top": 5},
+    {"kind": "metric", "metric": "github_forks", "title": "GitHub forks, all repos", "file": "github-forks.svg"},
+    {"kind": "metric", "metric": "github_followers", "title": "GitHub org followers", "file": "github-followers.svg"},
+    {"kind": "metric", "metric": "hf_downloads_all_time", "title": "Hugging Face downloads, all time", "file": "hf-downloads-all-time.svg"},
+    {"kind": "metric", "metric": "hf_downloads_30d", "title": "Hugging Face downloads, last 30 days", "file": "hf-downloads-30d.svg"},
+    {"kind": "metric", "metric": "hf_likes", "title": "Hugging Face likes", "file": "hf-likes.svg"},
+    {"kind": "peers", "metric": "github_stars", "title": "GitHub star growth, Sentient and peers", "file": "peers-github-stars.svg"},
+    {"kind": "peers", "metric": "hf_downloads_all_time", "title": "Hugging Face download growth, Sentient and peers", "file": "peers-hf-downloads.svg"},
+    {"title": "Fingerprinting model ownership", "file": "fingerprinting-ownership.svg", "ours": ["sentient-agi/OML-1.0-Fingerprinting"], "repos": ["sentient-agi/OML-1.0-Fingerprinting", "AI45Lab/REEF", "cnut1648/Model-Fingerprint", "LUMIA-Group/HuRef", "hengvt/ProFLingo"], "kind": "star_history"},
+    {"title": "LLM fingerprinting and model verification", "file": "fingerprinting-verification.svg", "ours": ["sentient-agi/OML-1.0-Fingerprinting"], "repos": ["sentient-agi/OML-1.0-Fingerprinting", "Ikaleio/dubias", "google-deepmind/synthid-text", "THU-BPM/MarkLLM", "pasquini-dario/LLMmap", "unclecode/modelprint"], "kind": "star_history"},
+    {"title": "Self-improving agents", "file": "self-improving-agents.svg", "ours": ["sentient-agi/EvoSkill"], "repos": ["sentient-agi/EvoSkill", "NousResearch/hermes-agent", "algorithmicsuperintelligence/openevolve", "gepa-ai/gepa", "MineDojo/Voyager", "jennyzzt/dgm", "ShengranHu/ADAS"], "kind": "star_history"}
   ],
 
   "peer_repo_groups": [
     {
       "title": "Fingerprinting and model verification",
-      "ours": ["sentient-agi/OML-1.0-Fingerprinting"],
+      "ours": [
+        "sentient-agi/OML-1.0-Fingerprinting"
+      ],
       "theirs": [
         "Ikaleio/dubias",
         "unclecode/modelprint",
@@ -68,7 +70,9 @@
     },
     {
       "title": "Self-improving agents",
-      "ours": ["sentient-agi/EvoSkill"],
+      "ours": [
+        "sentient-agi/EvoSkill"
+      ],
       "theirs": [
         "NousResearch/hermes-agent",
         "gepa-ai/gepa",

@@ -22,10 +22,13 @@ Environment (all optional):
   RESEND_API_KEY, REPORT_EMAIL_TO, REPORT_EMAIL_FROM   turn on the weekly email
 """
 import argparse
+import base64
+import collections
 import csv
 import datetime as dt
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -296,8 +299,11 @@ def fetch_star_histories(repos, today, get=None):
 
 
 def star_history_repos(cfg, own_repos):
-    """Every repo a launch names, plus the repos to save for charts."""
+    """Every repo a launch or a chart names, plus the repos to save to star_history.csv."""
     wanted = {r for la in cfg.get("launches", []) for r in launch_repos(la, own_repos)}
+    wanted |= {r for ch in cfg.get("charts", []) for r in ch.get("repos", [])}
+    if any(ch.get("kind") in ("stars_total", "stars_by_repo") for ch in cfg.get("charts", [])):
+        wanted |= set(own_repos)
     return sorted(wanted | set(cfg.get("star_history_repos", [])))
 
 
@@ -334,6 +340,412 @@ def save_star_history(series, repos, path=STAR_HISTORY_CSV):
             for d, n in series.get(full, []):
                 total += n
                 w.writerow([full, d, n, total])
+
+
+# -------------------------------------------------------------------- charts
+#
+# Charts in the hand-drawn style of star-history.com, saved as SVG files under
+# data/charts/ and shown in REPORT.md. Our repos and our org are in red, the
+# others from black to grey by size. Kinds of chart (the "kind" in config.json):
+#   star_history  stars over time for chosen repos, log scale (the default kind)
+#   stars_total   all our repos' stars added up over time, with launches marked
+#   stars_by_repo our biggest repos' stars over time, log scale
+#   metric        one of our daily-tracked totals (forks, followers, downloads, likes)
+#   peers         our growth next to each peer's, as % change since tracking began
+
+CHARTS_DIR = os.path.join(HERE, "data", "charts")
+CHART_RED = "#D62828"
+CHART_FONT_STACK = "'Patrick Hand', 'Comic Sans MS', 'Comic Neue', cursive"
+CHART_TEXT = ("0123456789,.+-%kM GitHub Stars (log scale) Date JanFebMarAprMayJunJulAugSepOctNovDec "
+              "Forks Followers Downloads Likes Growth since abcdefghijklmnopqrstuvwxyz"
+              "ABCDEFGHIJKLMNOPQRSTUVWXYZ$()/&")
+LOG_LABELS = ["1", "10", "100", "1k", "10k", "100k", "1M", "10M", "100M", "1B"]
+METRIC_LABELS = {"github_stars": "GitHub Stars", "github_forks": "Forks", "github_followers": "Followers",
+                 "hf_downloads_all_time": "Downloads", "hf_downloads_30d": "Downloads, last 30 days",
+                 "hf_likes": "Likes"}
+CHART_SECTIONS = {"stars_total": "Sentient on GitHub", "stars_by_repo": "Sentient on GitHub",
+                  "metric": "Tracked daily", "peers": "Compared with peers", "star_history": "Compared with peers"}
+
+
+def fetch_bytes(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read()
+
+
+def chart_font(text, get_bytes=None):
+    """The Patrick Hand font cut down to the characters in `text`, as (mime, base64), or None.
+
+    Google Fonts makes the cut-down copy, so each chart carries a few KB of font
+    rather than the whole file. Without it, charts fall back to Comic Sans.
+    """
+    get_bytes = get_bytes or fetch_bytes
+    chars = "".join(sorted(set(text)))
+    try:
+        css = get_bytes("https://fonts.googleapis.com/css2?family=Patrick+Hand&text="
+                        + urllib.parse.quote(chars)).decode("utf-8")
+        m = re.search(r"url\((https://[^)\s]+)\)\s*format\(['\"]?([a-z0-9]+)", css)
+        if not m:
+            return None
+        mime = {"woff2": "font/woff2", "woff": "font/woff", "truetype": "font/ttf",
+                "opentype": "font/otf"}.get(m.group(2), "font/woff2")
+        return mime, base64.b64encode(get_bytes(m.group(1))).decode("ascii")
+    except Exception:
+        return None
+
+
+def running_totals(days, start, end):
+    """[(date, running total)] for every day from start to end, from [("YYYY-MM-DD", n)]."""
+    by = dict(days)
+    total = sum(n for d, n in days if d < start.isoformat())
+    out, d = [], start
+    while d <= end:
+        total += by.get(d.isoformat(), 0)
+        out.append((d, total))
+        d += dt.timedelta(days=1)
+    return out
+
+
+def fmt_short(v):
+    """1,234 -> 1.2k, 2,000,000 -> 2M."""
+    a = abs(v)
+    for div, suffix in ((1e9, "B"), (1e6, "M"), (1e3, "k")):
+        if a >= div:
+            t = f"{v / div:.1f}".rstrip("0").rstrip(".")
+            return t + suffix
+    return f"{v:g}" if isinstance(v, float) else str(v)
+
+
+def nice_ticks(lo, hi, target=5):
+    """Round tick values covering lo..hi, about `target` of them."""
+    if hi <= lo:
+        hi = lo + 1
+    raw = (hi - lo) / target
+    mag = 10 ** math.floor(math.log10(raw))
+    step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
+    first = math.floor(lo / step) * step
+    ticks, v = [], first
+    while v < hi + step * 0.999:
+        ticks.append(round(v, 10))
+        v += step
+    return ticks
+
+
+def grey_shades(n):
+    """n colours from black to a grey that still stands out on white."""
+    return ["#" + f"{round(0x94 * i / (n - 1)) if n > 1 else 0:02X}" * 3 for i in range(n)]
+
+
+def render_line_chart(lines, scale="log", y_title="GitHub Stars", markers=None, value_fmt=None, percent=False):
+    """SVG text for one chart, or None if no line has two points.
+
+    lines: [{"name", "color", "ours", "points": [(date, value)]}], drawn in the order given.
+    markers: [(date, label)] drawn as dashed lines (launches).
+    """
+    lines = [ln for ln in lines if len(ln["points"]) >= 2]
+    if not lines:
+        return None
+    start = min(ln["points"][0][0] for ln in lines)
+    end = max(ln["points"][-1][0] for ln in lines)
+    span = max((end - start).days, 1)
+    values = [v for ln in lines for _, v in ln["points"]]
+    if scale == "log":
+        decades = max(1, math.ceil(math.log10(max(max(values), 1)) - 1e-9))
+        yticks = [(10 ** k, LOG_LABELS[k]) for k in range(decades + 1)]
+        ylo, yhi = 0, decades
+        to_y = lambda v: math.log10(max(v, 1))
+        y_title += " (log scale)"
+        decimals = 0
+    else:
+        lo, hi = min(values), max(values)
+        # Fit the scale to the data so day-to-day change shows; a total that started from nothing keeps 0.
+        least = 0.2 if percent else max(2, abs(hi) * 0.01)
+        if hi - lo < least:
+            mid = (hi + lo) / 2
+            lo, hi = mid - least / 2, mid + least / 2
+        else:
+            pad = (hi - lo) * 0.08
+            lo, hi = lo - (pad if lo > 0 or percent else 0), hi + pad
+        if min(values) >= 0:               # nothing below zero: don't draw empty space under it
+            lo = max(lo, 0)
+            hi = max(hi, lo + least)
+        ticks = nice_ticks(lo, hi)
+        if percent:
+            labels = [f"{t:+g}%" if t else "0%" for t in ticks]
+        else:
+            labels = [fmt_short(t) for t in ticks]
+            if len(set(labels)) < len(labels):          # 1.6k, 1.6k, ... say the whole numbers instead
+                labels = [f"{t:,.0f}" for t in ticks]
+        yticks = list(zip(ticks, labels))
+        ylo, yhi = ticks[0], ticks[-1]
+        to_y = lambda v: v
+        decimals = 2 if percent and (yhi - ylo) < 2 else 1
+    value_fmt = value_fmt or ((lambda v: f"{v:+.{decimals}f}%") if percent else (lambda v: f"{v:,}"))
+
+    W, R, T, B = 1080, 86, 14, 60
+    L = 80 + max(0, max(len(lab) for _, lab in yticks) - 4) * 10   # room for long tick labels
+    H = 420
+    PW, PH = W - L - R, H - T - B
+
+    def x(d):
+        return L + (d - start).days / span * PW
+
+    def y(v):
+        return T + PH - (to_y(v) - ylo) / (yhi - ylo) * PH
+
+    e = html.escape
+    sketch, text = [], []
+    sketch.append(f'<path d="M{L},{T-6} L{L},{T+PH} L{L+PW+8},{T+PH}" fill="none" stroke="#000" '
+                  f'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
+    for v, lab in yticks:
+        yy = y(v)
+        sketch.append(f'<path d="M{L-6},{yy:.1f} L{L},{yy:.1f}" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>')
+        text.append(f'<text x="{L-14}" y="{yy+6:.1f}" text-anchor="end" font-size="20">{lab}</text>')
+    if percent and ylo < 0 < yhi:
+        sketch.append(f'<path d="M{L},{y(0):.1f} L{L+PW},{y(0):.1f}" stroke="#949494" stroke-width="1.5" '
+                      f'stroke-dasharray="6 6"/>')
+
+    # x labels: years for long histories, months for a year or so, days for a few weeks
+    if span > 540:
+        ticks = [dt.date(yr, 1, 1) for yr in range(start.year, end.year + 1)]
+        tick_fmt = lambda d: str(d.year)
+    elif span > 45:
+        ticks = [dt.date(yr, m, 1) for yr in range(start.year, end.year + 1) for m in range(1, 13)]
+        tick_fmt = lambda d: d.strftime("%b %Y")
+    else:
+        step = max(1, math.ceil(span / 8))
+        ticks = [start + dt.timedelta(days=i) for i in range(0, span + 1, step)]
+        tick_fmt = lambda d: f"{d.strftime('%b')} {d.day}"
+    last_x = -1e9
+    for d in ticks:
+        if not (start <= d <= end):
+            continue
+        xx = x(d)
+        if xx - last_x >= 90 and xx <= L + PW + 10:
+            text.append(f'<text x="{xx:.1f}" y="{T+PH+28}" text-anchor="middle" font-size="20">{tick_fmt(d)}</text>')
+            last_x = xx
+    text.append(f'<text x="{L+PW/2:.1f}" y="{T+PH+52}" text-anchor="middle" font-size="20">Date</text>')
+    text.append(f'<text transform="translate(22 {T+PH/2:.1f}) rotate(-90)" text-anchor="middle" '
+                f'font-size="20">{e(y_title)}</text>')
+
+    # launches: dashed lines, labels running down the line; launches within two weeks share one
+    groups = []
+    for d, lab in sorted(m for m in (markers or []) if start <= m[0] <= end):
+        if groups and (d - groups[-1][0]).days <= 14:
+            groups[-1][1].append(lab)
+        else:
+            groups.append((d, [lab]))
+    for d, labs in groups:
+        xx = x(d)
+        sketch.append(f'<path d="M{xx:.1f},{T+4} L{xx:.1f},{T+PH}" stroke="#949494" stroke-width="1.5" '
+                      f'stroke-dasharray="5 6"/>')
+        text.append(f'<text transform="translate({xx-6:.1f} {T+8}) rotate(-90)" text-anchor="end" font-size="15" '
+                    f'fill="#4D4D4D" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">'
+                    f'{e(" + ".join(labs))}</text>')
+
+    long = span > 120
+    for ln in reversed(lines):                     # first line (ours) drawn last, on top
+        pts = ln["points"]
+        step = 7 if long else 1
+        sampled = [p for i, p in enumerate(pts) if i % step == 0] + ([pts[-1]] if (len(pts) - 1) % step else [])
+        keep = [p for i, p in enumerate(sampled)
+                if not (0 < i < len(sampled) - 1 and sampled[i-1][1] == p[1] == sampled[i+1][1])]
+        path = "M" + " L".join(f"{x(d):.1f},{y(v):.1f}" for d, v in keep)
+        width = 3.5 if ln.get("ours") else 2.5
+        sketch.append(f'<path d="{path}" fill="none" stroke="{ln["color"]}" stroke-width="{width}" '
+                      f'stroke-linecap="round" stroke-linejoin="round"/>')
+        dots = [p for i, p in enumerate(pts) if i % 91 == 0] + [pts[-1]] if long else pts
+        for d, v in dots:
+            sketch.append(f'<circle cx="{x(d):.1f}" cy="{y(v):.1f}" r="4.5" fill="{ln["color"]}"/>')
+
+    placed = []
+    for yy, _, ln in sorted(((y(ln["points"][-1][1]), i, ln) for i, ln in enumerate(lines)), key=lambda t: t[0]):
+        yy = max(yy, T + 8)
+        if placed and yy - placed[-1][0] < 19:
+            yy = placed[-1][0] + 19
+        placed.append((yy, ln))
+    for yy, ln in placed:
+        bold = ' font-weight="700"' if ln.get("ours") else ""
+        text.append(f'<text x="{L+PW+16}" y="{yy+6:.1f}" font-size="20"{bold}>{e(value_fmt(ln["points"][-1][1]))}</text>')
+
+    # Legend for two or more lines: inside the plot where no line runs (top left first), else below it.
+    if len(lines) >= 2:
+        lw = round(34 + 7.6 * max(len(ln["name"]) for ln in lines) + 18)
+        lh = 14 + 25 * len(lines) + 6
+        pts = [(x(d), y(v)) for ln in lines for d, v in ln["points"]]
+        def free(bx, by):
+            return not any(bx - 8 <= px <= bx + lw + 8 and by - 8 <= py <= by + lh + 8 for px, py in pts)
+        spots = [(L + 22, T + 8), (L + PW - lw - 14, T + PH - lh - 14),
+                 (L + 22, T + PH - lh - 14), (L + PW - lw - 14, T + 8)]
+        lx, ly = next(((bx, by) for bx, by in spots if free(bx, by)), (None, None))
+        if lx is None:
+            lx, ly = L, T + PH + B + 4
+            H += lh + 18
+        sketch.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="10" fill="#fff" stroke="#000" stroke-width="2.5"/>')
+        for i, ln in enumerate(lines):
+            cy = ly + 14 + 25 * i + 12.5
+            text.append(f'<rect x="{lx+14}" y="{cy-6:.1f}" width="12" height="12" rx="2" fill="{ln["color"]}"/>')
+            text.append(f'<text x="{lx+34}" y="{cy+6:.1f}" font-size="18">{e(ln["name"])}</text>')
+
+    label = "; ".join(f'{ln["name"]}: {value_fmt(ln["points"][-1][1])}' for ln in lines)
+    return {"W": W, "H": H, "label": f"{y_title} over time. {label}", "sketch": sketch, "text": text}
+
+
+def svg_document(parts, font=None):
+    W, H = parts["W"], parts["H"]
+    style = f"<style>@font-face{{font-family:'Patrick Hand';src:url(data:{font[0]};base64,{font[1]})}}</style>" if font else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+            f'aria-label="{html.escape(parts["label"])}" font-family="{CHART_FONT_STACK}" fill="#000">'
+            f'<defs>{style}<filter id="xkcdify" filterUnits="userSpaceOnUse" x="-5" y="-5" width="{W+10}" height="{H+10}">'
+            '<feTurbulence type="fractalNoise" baseFrequency="0.05" result="noise"/>'
+            '<feDisplacementMap scale="5" xChannelSelector="R" yChannelSelector="G" in="SourceGraphic" in2="noise"/>'
+            f'</filter></defs><rect width="{W}" height="{H}" fill="#fff"/>'
+            '<g filter="url(#xkcdify)">' + "".join(parts["sketch"]) + "</g>" + "".join(parts["text"]) + "</svg>\n")
+
+
+def star_lines(repos, series, today, ours=()):
+    """Lines of running star totals for repos with history: ours red, the rest black to grey by size."""
+    repos = [r for r in repos if series.get(r) and any(n for _, n in series[r])]
+    if not repos:
+        return []
+    end = dt.date.fromisoformat(today)
+    first = min(next(dt.date.fromisoformat(d) for d, n in series[r] if n > 0) for r in repos)
+    start = (first.replace(day=1) - dt.timedelta(days=1)).replace(day=1)   # the month before the first star
+    totals = {}
+    for r in repos:
+        days = running_totals(series[r], start, end)
+        i0 = next(i for i, (_, v) in enumerate(days) if v > 0)
+        totals[r] = days[max(i0 - 1, 0):]           # each line starts at its first star
+    others = sorted((r for r in repos if r not in ours), key=lambda r: -totals[r][-1][1])
+    shade = dict(zip(others, grey_shades(len(others))))
+    order = [r for r in repos if r in ours] + others
+    return [{"name": r, "color": CHART_RED if r in ours else shade[r], "ours": r in ours, "points": totals[r]}
+            for r in order]
+
+
+def render_star_chart(chart, series, today, font=None):
+    """A star history chart for chart["repos"] as SVG text, or None if none of them has history."""
+    parts = render_line_chart(star_lines(chart.get("repos", []), series, today, set(chart.get("ours", []))))
+    return svg_document(parts, font) if parts else None
+
+
+def org_series(history, metric, peer=None):
+    """[(date, value)] of one org total per snapshot day: ours, or a peer's by name."""
+    out = []
+    for d, snap in sorted(snapshots(history).items()):
+        if peer is None:
+            v = org_totals([k + (val,) for k, val in snap.items()]).get(metric)
+        else:
+            v = snap.get(("peer", "org", peer, metric))
+        if v is not None:
+            out.append((dt.date.fromisoformat(d), v))
+    return out
+
+
+def chart_parts(chart, cfg, series, history, own, today):
+    """Build one chart's drawing from its kind, or None if there's nothing to draw yet."""
+    kind = chart.get("kind", "star_history")
+    name = cfg.get("name", "Sentient")
+    if kind == "star_history":
+        return render_line_chart(star_lines(chart.get("repos", []), series, today, set(chart.get("ours", []))))
+    if kind == "stars_by_repo":
+        mine = [r for r in own if series.get(r)]
+        top = sorted(mine, key=lambda r: -sum(n for _, n in series[r]))[:chart.get("top", 5)]
+        lines = star_lines(top, series, today)
+        return render_line_chart(lines)
+    if kind == "stars_total":
+        mine = [r for r in own if series.get(r) and any(n for _, n in series[r])]
+        if not mine:
+            return None
+        end = dt.date.fromisoformat(today)
+        first = min(next(dt.date.fromisoformat(d) for d, n in series[r] if n > 0) for r in mine)
+        start = (first.replace(day=1) - dt.timedelta(days=1)).replace(day=1)
+        per = [running_totals(series[r], start, end) for r in mine]
+        points = [(per[0][i][0], sum(p[i][1] for p in per)) for i in range(len(per[0]))]
+        markers = [(dt.date.fromisoformat(la["date"]), la.get("short", la["name"]))
+                   for la in cfg.get("launches", [])] if chart.get("launches", True) else []
+        return render_line_chart([{"name": name, "color": CHART_RED, "ours": True, "points": points}],
+                                 scale="linear", y_title="GitHub Stars", markers=markers)
+    if kind == "metric":
+        metric = chart["metric"]
+        points = org_series(history, metric)
+        return render_line_chart([{"name": name, "color": CHART_RED, "ours": True, "points": points}],
+                                 scale="linear", y_title=METRIC_LABELS.get(metric, metric))
+    if kind == "peers":
+        metric = chart["metric"]
+        orgs = [(name, org_series(history, metric))] + [(p["name"], org_series(history, metric, p["name"]))
+                                                       for p in cfg.get("peers", [])]
+        orgs = [(n, pts) for n, pts in orgs if len(pts) >= 2]
+        if len(orgs) < 2:
+            return None
+        common = max(pts[0][0] for _, pts in orgs)   # the first day every org has
+        lines = []
+        for n, pts in orgs:
+            base = dict(pts).get(common)
+            if not base:
+                continue
+            lines.append({"name": n, "ours": n == name,
+                          "points": [(d, (v / base - 1) * 100) for d, v in pts if d >= common]})
+        ours = [ln for ln in lines if ln["ours"]]
+        others = sorted((ln for ln in lines if not ln["ours"]), key=lambda ln: -ln["points"][-1][1])
+        for ln, c in zip(others, grey_shades(len(others))):
+            ln["color"] = c
+        for ln in ours:
+            ln["color"] = CHART_RED
+        return render_line_chart(ours + others, scale="linear", percent=True,
+                                 y_title=f"Growth since {common.strftime('%b')} {common.day} (%)")
+    raise ValueError(f"unknown chart kind: {kind}")
+
+
+def write_charts(cfg, series, today, history=None, own=(), out_dir=CHARTS_DIR, font_fetch=None):
+    """Write each chart in cfg["charts"]. Returns [(section, title, file name)] for those written."""
+    charts = cfg.get("charts", [])
+    if not charts:
+        return []
+    names = "".join(r for ch in charts for r in ch.get("repos", [])) + "".join(own)
+    names += "".join(p["name"] for p in cfg.get("peers", [])) + cfg.get("name", "Sentient")
+    names += "".join(la.get("short", la["name"]) for la in cfg.get("launches", []))
+    font = (font_fetch or chart_font)(CHART_TEXT + names)
+    os.makedirs(out_dir, exist_ok=True)
+    made = []
+    for ch in charts:
+        parts = chart_parts(ch, cfg, series, history or [], list(own), today)
+        if parts:
+            with open(os.path.join(out_dir, ch["file"]), "w", encoding="utf-8") as f:
+                f.write(svg_document(parts, font))
+            made.append((chart_section(ch), ch["title"], ch["file"]))
+    return made
+
+
+def chart_section(chart):
+    return chart.get("section") or CHART_SECTIONS.get(chart.get("kind", "star_history"), "Charts")
+
+
+SECTION_NOTES = {
+    "Sentient on GitHub": "Rebuilt from GitHub's daily star history, so these go back to each repo's first star. "
+                          "Dashed lines mark launches.",
+    "Tracked daily": "From the tracker's daily snapshots, which started on {first}. They fill in as days are added.",
+    "Compared with peers": "Growth charts show each org's change since the first day all of them were tracked, "
+                           "as a share of where it started, so big and small orgs compare fairly. Star history "
+                           "charts use a log scale: each step up is 10× more stars. Ours are in red.",
+}
+
+
+def render_charts(charts, first_day=None):
+    lines = ["", "## Charts"]
+    by_section = collections.OrderedDict()
+    for section, title, name in charts:
+        by_section.setdefault(section, []).append((title, name))
+    for section, items in by_section.items():
+        lines += ["", f"### {section}", ""]
+        note = SECTION_NOTES.get(section)
+        if note:
+            lines += [note.format(first=first_day or "the first run"), ""]
+        for title, name in items:
+            lines += [f"**{title}**", "", f"![{title}](data/charts/{name})", ""]
+        lines.pop()
+    return lines
 
 
 def fmt_rate_change(before, after, days_before, days_after):
@@ -559,7 +971,7 @@ def summarize(history, today=None, cfg=None):
                        "likes": now.get(("huggingface", kind, name, "likes"))})
     hf.sort(key=lambda r: ({"model": 0, "dataset": 1, "space": 2}[r["kind"]], -(r["all_time"] or 0), -(r["likes"] or 0)))
     return {"today": today, "d7": d7, "d30": d30, "totals": totals, "github": gh, "huggingface": hf,
-            "days": len(snaps), "peers": summarize_peers(snaps, today, d7, d30, cfg or {})}
+            "days": len(snaps), "first": min(snaps), "peers": summarize_peers(snaps, today, d7, d30, cfg or {})}
 
 
 def rank_by_growth(rows, values):
@@ -634,7 +1046,7 @@ def render_peers(p, notes=None):
     return lines[:-1] if lines[-1] == "" else lines
 
 
-def render_report(s, notes=None, launches=None, launch_notes=None):
+def render_report(s, notes=None, launches=None, launch_notes=None, charts=None):
     if not s:
         return "# Adoption report\n\nNo data yet. Run the workflow once to take the first snapshot.\n"
     lines = ["# Adoption report", "",
@@ -646,6 +1058,8 @@ def render_report(s, notes=None, launches=None, launch_notes=None):
     lines += ["## Totals", "", "| Metric | Now | Last 7 days | Last 30 days |", "| --- | ---: | ---: | ---: |"]
     for label, n, n7, n30 in s["totals"]:
         lines.append(f"| {label} | {fmt(n)} | {fmt_delta(n, n7)} | {fmt_delta(n, n30)} |")
+    if charts:
+        lines += render_charts(charts, s.get("first"))
     if s["github"]:
         lines += ["", "## GitHub repos", "", "| Repo | Stars | Stars, 7 days | Stars, 30 days | Forks | Open issues + PRs |",
                   "| --- | ---: | ---: | ---: | ---: | ---: |"]
@@ -753,8 +1167,9 @@ def main(argv=None):
         history = merge(history, new, today)
         save_history(history)
     summary = summarize(history, cfg=cfg)
-    launches = launch_notes = None
-    if summary and (cfg.get("launches") or cfg.get("star_history_repos")) and not args.report:
+    launches = launch_notes = charts = None
+    series, own = {}, []
+    if summary and not args.report and (cfg.get("launches") or cfg.get("star_history_repos") or cfg.get("charts")):
         try:  # like peers, star history problems are reported but never fail the run
             # Our repos, from the newest snapshot that has them.
             snap = snapshots(history)
@@ -770,8 +1185,17 @@ def main(argv=None):
                 print(f"Star history: {n}", file=sys.stderr)
         except Exception as e:
             print(f"Star history: FAILED ({describe_error(e)})", file=sys.stderr)
+    if summary and not args.report and cfg.get("charts"):
+        try:  # charts never fail the run either
+            charts = write_charts(cfg, series, today, history=history, own=own)
+            print(f"Charts: {len(charts)} written")
+        except Exception as e:
+            print(f"Charts: FAILED ({e})", file=sys.stderr)
+    if charts is None:   # --report, or the charts failed: show the charts already saved
+        charts = [(chart_section(ch), ch["title"], ch["file"]) for ch in cfg.get("charts", [])
+                  if os.path.exists(os.path.join(CHARTS_DIR, ch["file"]))]
     with open(REPORT, "w", encoding="utf-8") as f:
-        f.write(render_report(summary, notes, launches, launch_notes))
+        f.write(render_report(summary, notes, launches, launch_notes, charts))
     print(f"Report: {REPORT}")
     if summary and (args.email or dt.date.fromisoformat(summary["today"]).weekday() == 0):
         try:
