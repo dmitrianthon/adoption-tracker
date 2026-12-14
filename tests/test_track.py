@@ -605,6 +605,8 @@ class MoreChartTests(unittest.TestCase):
         self.assertGreaterEqual(ticks[-1], 14209)
         self.assertLessEqual(len(ticks), 8)
         self.assertEqual(track.grey_shades(3), ["#000000", "#4A4A4A", "#949494"])
+        self.assertTrue(all(t == int(t) for t in track.nice_ticks(150, 152, whole=True)))   # no 150.5 likes
+        self.assertIn(0.05, track.nice_ticks(0, 0.2))                                       # percentages can
 
 
 class EmailTests(unittest.TestCase):
