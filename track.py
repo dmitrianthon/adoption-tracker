@@ -417,13 +417,15 @@ def fmt_short(v):
     return f"{v:g}" if isinstance(v, float) else str(v)
 
 
-def nice_ticks(lo, hi, target=5):
-    """Round tick values covering lo..hi, about `target` of them."""
+def nice_ticks(lo, hi, target=5, whole=False):
+    """Round tick values covering lo..hi, about `target` of them; whole numbers only if `whole`."""
     if hi <= lo:
         hi = lo + 1
     raw = (hi - lo) / target
     mag = 10 ** math.floor(math.log10(raw))
     step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
+    if whole:   # counts of stars, likes or downloads never come in halves
+        step = max(1, round(step)) if step >= 1 else 1
     first = math.floor(lo / step) * step
     ticks, v = [], first
     while v < hi + step * 0.999:
@@ -470,7 +472,7 @@ def render_line_chart(lines, scale="log", y_title="GitHub Stars", markers=None, 
         if min(values) >= 0:               # nothing below zero: don't draw empty space under it
             lo = max(lo, 0)
             hi = max(hi, lo + least)
-        ticks = nice_ticks(lo, hi)
+        ticks = nice_ticks(lo, hi, whole=not percent)
         if percent:
             labels = [f"{t:+g}%" if t else "0%" for t in ticks]
         else:
