@@ -449,6 +449,164 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(track.describe_error(e), "refused (403) by GitHub's rate limit; it should work on the next run")
 
 
+class ChartTests(unittest.TestCase):
+    TODAY = "2026-12-12"
+
+    def series(self):
+        def days(start, counts):
+            d0 = dt.date.fromisoformat(start)
+            return [((d0 + dt.timedelta(days=i)).isoformat(), n) for i, n in enumerate(counts)]
+        return {
+            "us/ours": days("2025-01-01", [0] * 30 + [50] * 40 + [1] * 640),     # about 2,700 stars
+            "them/big": days("2024-06-01", [1] * 924),                            # 924 stars
+            "them/small": days("2025-03-01", [0, 1, 0, 2] * 160),                 # 480 stars
+        }
+
+    CHART = {"title": "Test", "file": "test.svg", "ours": ["us/ours"], "repos": ["us/ours", "them/big", "them/small", "them/none"]}
+
+    def test_svg_parts(self):
+        svg = track.render_star_chart(self.CHART, self.series(), self.TODAY)
+        self.assertTrue(svg.startswith('<svg xmlns="http://www.w3.org/2000/svg"'))
+        self.assertIn('stroke="#D62828"', svg)                    # ours in red
+        self.assertIn('stroke="#000000"', svg)                    # the biggest other in black
+        self.assertIn('stroke="#949494"', svg)                    # the smallest in light grey
+        for label in ("1", "10", "100", "1k", "10k"):
+            self.assertIn(f'font-size="20">{label}</text>', svg)
+        self.assertIn(">us/ours</text>", svg)
+        self.assertNotIn("them/none", svg)                       # no history, left out
+        self.assertIn('filter="url(#xkcdify)"', svg)
+        self.assertIn("GitHub Stars (log scale)", svg)
+        self.assertNotIn("@font-face", svg)                       # no font fetched: falls back to Comic Sans
+
+    def test_font_is_embedded(self):
+        svg = track.render_star_chart(self.CHART, self.series(), self.TODAY, font=("font/woff2", "QUJD"))
+        self.assertIn("src:url(data:font/woff2;base64,QUJD)", svg)
+
+    def test_no_history_no_chart(self):
+        self.assertIsNone(track.render_star_chart({"repos": ["x/y"]}, {}, self.TODAY))
+        self.assertIsNone(track.render_star_chart({"repos": ["x/y"]}, {"x/y": [("2026-01-01", 0)]}, self.TODAY))
+
+    def test_legend_avoids_lines(self):
+        # A repo near the top all the way across fills the top left, so the legend moves.
+        series = self.series()
+        series["them/huge"] = [((dt.date(2024, 5, 1) + dt.timedelta(days=i)).isoformat(), 20000 if i == 0 else 0)
+                               for i in range(956)]
+        chart = dict(self.CHART, repos=self.CHART["repos"] + ["them/huge"])
+        svg = track.render_star_chart(chart, series, self.TODAY)
+        self.assertNotIn('<rect x="102" y="22"', svg)             # not the top-left spot
+        self.assertIn('rx="10" fill="#fff" stroke="#000"', svg)    # but a legend is still drawn
+
+    def test_write_charts_and_report(self):
+        cfg = {"charts": [self.CHART, dict(self.CHART, title="Empty", file="empty.svg", repos=["x/y"])]}
+        seen = []
+        with tempfile.TemporaryDirectory() as d:
+            made = track.write_charts(cfg, self.series(), self.TODAY, out_dir=d,
+                                      font_fetch=lambda text: seen.append(text) or None)
+            self.assertEqual(made, [("Compared with peers", "Test", "test.svg")])   # the empty chart is skipped
+            self.assertTrue(os.path.exists(os.path.join(d, "test.svg")))
+            self.assertFalse(os.path.exists(os.path.join(d, "empty.svg")))
+        self.assertEqual(len(seen), 1)                               # one font fetch for all charts
+        self.assertIn("them/small", seen[0])
+        s = track.summarize(HistoryTests.build(HistoryTests(), 2), cfg=CFG)
+        md = track.render_report(s, charts=made, launches=[])
+        self.assertIn("## Charts", md)
+        self.assertIn("### Compared with peers", md)
+        self.assertIn("![Test](data/charts/test.svg)", md)
+        self.assertLess(md.index("## Charts"), md.index("## GitHub repos"))   # right after the totals
+
+    def test_chart_font(self):
+        css = b"@font-face { src: url(https://fonts.gstatic.com/l/font?kit=abc) format('woff2'); }"
+        calls = []
+        def get_bytes(url):
+            calls.append(url)
+            return css if "googleapis" in url else b"FONT"
+        self.assertEqual(track.chart_font("ab a", get_bytes), ("font/woff2", "Rk9OVA=="))
+        self.assertIn("text=%20ab", calls[0])                        # each character once
+        self.assertIsNone(track.chart_font("x", lambda url: (_ for _ in ()).throw(OSError("offline"))))
+        self.assertIsNone(track.chart_font("x", lambda url: b"no font here"))
+
+    def test_star_history_repos_include_charts(self):
+        self.assertEqual(track.star_history_repos({"charts": [{"repos": ["a/b", "c/d"]}]}, []), ["a/b", "c/d"])
+
+
+class MoreChartTests(unittest.TestCase):
+    OWN = ["sentient-agi/fingerprinting", "sentient-agi/EvoSkill"]
+    CFG = dict(PEER_CFG, name="Sentient", launches=[
+        {"date": "2026-12-04", "name": "Fingerprinting release", "short": "Release", "repos": ["sentient-agi/fingerprinting"]},
+        {"date": "2026-12-09", "name": "Blog post", "short": "Blog", "repos": "all"},
+        {"date": "2026-11-01", "name": "Old news", "repos": "all"}])
+
+    def series(self):
+        return track.fetch_star_histories(self.OWN, "2026-12-12", get=history_get)[0]
+
+    def setUp(self):
+        self.page_size, track.STAR_HISTORY_PAGE = track.STAR_HISTORY_PAGE, 4
+
+    def tearDown(self):
+        track.STAR_HISTORY_PAGE = self.page_size
+
+    def test_stars_total_adds_up_and_marks_launches(self):
+        parts = track.chart_parts({"kind": "stars_total"}, self.CFG, self.series(), [], self.OWN, "2026-12-12")
+        svg = track.svg_document(parts)
+        self.assertIn('font-weight="700">12</text>', svg)           # 9 + 3 stars, labelled at the line end
+        self.assertIn(">Release + Blog</text>", svg)                 # launches 5 days apart share one marker
+        self.assertIn(">Old news</text>", svg)                       # no short name: the full name
+        self.assertIn('stroke-dasharray="5 6"', svg)
+        self.assertNotIn("(log scale)", svg)                         # one line: an ordinary scale
+        self.assertNotIn('rx="10" fill="#fff"', svg)                 # no legend for one line
+
+    def test_stars_by_repo_takes_the_biggest(self):
+        parts = track.chart_parts({"kind": "stars_by_repo", "top": 1}, self.CFG, self.series(), [], self.OWN, "2026-12-12")
+        svg = track.svg_document(parts)
+        self.assertIn("sentient-agi/fingerprinting", svg)
+        self.assertNotIn("sentient-agi/EvoSkill", svg)
+
+    def test_metric_chart_needs_two_days(self):
+        chart = {"kind": "metric", "metric": "github_forks"}
+        self.assertIsNone(track.chart_parts(chart, self.CFG, {}, PeerTests.build(PeerTests(), 1), [], "2026-12-12"))
+        parts = track.chart_parts(chart, self.CFG, {}, PeerTests.build(PeerTests(), 3), [], "2026-12-12")
+        svg = track.svg_document(parts)
+        self.assertIn(">Forks</text>", svg)
+        self.assertIn('font-weight="700">170</text>', svg)           # all forks, same each day
+        self.assertIn(">Dec 1</text>", svg)                           # a short history gets day labels
+
+    def test_peer_growth_chart(self):
+        history = PeerTests.build(PeerTests(), 9)                     # Sentient +30 stars a day, Nous +100
+        parts = track.chart_parts({"kind": "peers", "metric": "github_stars"}, self.CFG, {}, history, [], "2026-12-12")
+        svg = track.svg_document(parts)
+        self.assertIn(">Growth since Dec 1 (%)</text>", svg)
+        self.assertIn('font-weight="700">+10.4%</text>', svg)        # 2,540 / 2,300
+        self.assertIn(">+8.9%</text>", svg)                           # Nous: 9,800 / 9,000
+        self.assertIn(">Nous Research</text>", svg)
+        self.assertNotIn("Ghost Lab", svg)                            # no numbers, no line
+        self.assertIn(f'stroke="{track.CHART_RED}"', svg)
+
+    def test_peer_chart_needs_two_orgs(self):
+        self.assertIsNone(track.chart_parts({"kind": "peers", "metric": "github_stars"}, CFG, {},
+                                            HistoryTests.build(HistoryTests(), 3), [], "2026-12-12"))
+
+    def test_sections_and_own_repos(self):
+        self.assertEqual(track.chart_section({"kind": "metric"}), "Tracked daily")
+        self.assertEqual(track.chart_section({"kind": "stars_total"}), "Sentient on GitHub")
+        self.assertEqual(track.chart_section({"title": "x"}), "Compared with peers")
+        self.assertEqual(track.chart_section({"kind": "metric", "section": "Mine"}), "Mine")
+        self.assertEqual(track.star_history_repos({"charts": [{"kind": "stars_total"}]}, ["a/b"]), ["a/b"])
+        self.assertEqual(track.star_history_repos({"charts": [{"kind": "metric"}]}, ["a/b"]), [])
+        md = "\n".join(track.render_charts([("Tracked daily", "Forks", "f.svg")], "2026-12-11"))
+        self.assertIn("which started on 2026-12-11", md)
+
+    def test_number_helpers(self):
+        self.assertEqual(track.fmt_short(950), "950")
+        self.assertEqual(track.fmt_short(14209), "14.2k")
+        self.assertEqual(track.fmt_short(2000), "2k")
+        self.assertEqual(track.fmt_short(68475030), "68.5M")
+        ticks = track.nice_ticks(0, 14209)
+        self.assertEqual(ticks[0], 0)
+        self.assertGreaterEqual(ticks[-1], 14209)
+        self.assertLessEqual(len(ticks), 8)
+        self.assertEqual(track.grey_shades(3), ["#000000", "#4A4A4A", "#949494"])
+
+
 class EmailTests(unittest.TestCase):
     def setUp(self):
         self.env = {k: os.environ.pop(k, None) for k in ("RESEND_API_KEY", "REPORT_EMAIL_TO", "REPORT_EMAIL_FROM")}
