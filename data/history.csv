@@ -390,13 +390,13 @@ date,source,kind,name,metric,value
 2026-12-14,github,repo,sentient-agi/EvoSkill,stars,1372
 2026-12-14,github,repo,sentient-agi/OML-1.0-Fingerprinting,forks,233
 2026-12-14,github,repo,sentient-agi/OML-1.0-Fingerprinting,open_issues_and_prs,11
-2026-12-14,github,repo,sentient-agi/OML-1.0-Fingerprinting,stars,3486
+2026-12-14,github,repo,sentient-agi/OML-1.0-Fingerprinting,stars,3488
 2026-12-14,github,repo,sentient-agi/OpenDeepSearch,forks,341
 2026-12-14,github,repo,sentient-agi/OpenDeepSearch,open_issues_and_prs,39
 2026-12-14,github,repo,sentient-agi/OpenDeepSearch,stars,3828
 2026-12-14,github,repo,sentient-agi/ROMA,forks,770
 2026-12-14,github,repo,sentient-agi/ROMA,open_issues_and_prs,31
-2026-12-14,github,repo,sentient-agi/ROMA,stars,5200
+2026-12-14,github,repo,sentient-agi/ROMA,stars,5199
 2026-12-14,github,repo,sentient-agi/SERA-CryptoAgent,forks,1
 2026-12-14,github,repo,sentient-agi/SERA-CryptoAgent,open_issues_and_prs,0
 2026-12-14,github,repo,sentient-agi/SERA-CryptoAgent,stars,5
@@ -437,25 +437,25 @@ date,source,kind,name,metric,value
 2026-12-14,huggingface,dataset,SentientAGI/crypto-agent-safe-function-calling,downloads_all_time,1850
 2026-12-14,huggingface,dataset,SentientAGI/crypto-agent-safe-function-calling,likes,3
 2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B,downloads_30d,75
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B,downloads_all_time,1614
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B,downloads_all_time,1615
 2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B,likes,12
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF,downloads_30d,50
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF,downloads_all_time,2502
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF,downloads_30d,49
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF,downloads_all_time,2503
 2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF,likes,4
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B,downloads_30d,481
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B,downloads_all_time,101228
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B,downloads_30d,479
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B,downloads_all_time,101242
 2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B,likes,49
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF,downloads_30d,104
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF,downloads_all_time,4831
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF,downloads_30d,105
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF,downloads_all_time,4833
 2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF,likes,7
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B,downloads_30d,38
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B,downloads_30d,37
 2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B,downloads_all_time,1088
 2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B,likes,20
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF,downloads_30d,75
-2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF,downloads_all_time,1731
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF,downloads_30d,71
+2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF,downloads_all_time,1734
 2026-12-14,huggingface,model,SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF,likes,0
-2026-12-14,huggingface,model,SentientAGI/Dobby-Unhinged-Llama-3.3-70B,downloads_30d,56
-2026-12-14,huggingface,model,SentientAGI/Dobby-Unhinged-Llama-3.3-70B,downloads_all_time,8961
+2026-12-14,huggingface,model,SentientAGI/Dobby-Unhinged-Llama-3.3-70B,downloads_30d,57
+2026-12-14,huggingface,model,SentientAGI/Dobby-Unhinged-Llama-3.3-70B,downloads_all_time,8962
 2026-12-14,huggingface,model,SentientAGI/Dobby-Unhinged-Llama-3.3-70B,likes,48
 2026-12-14,huggingface,model,SentientAGI/Dobby-Unhinged-Llama-3.3-70B-W8A8-Dynamic,downloads_30d,14
 2026-12-14,huggingface,model,SentientAGI/Dobby-Unhinged-Llama-3.3-70B-W8A8-Dynamic,downloads_all_time,59
@@ -467,60 +467,60 @@ date,source,kind,name,metric,value
 2026-12-14,peer,org,Gensyn,github_forks,876
 2026-12-14,peer,org,Gensyn,github_repos,32
 2026-12-14,peer,org,Gensyn,github_stars,2819
-2026-12-14,peer,org,Gensyn,hf_downloads_30d,712
-2026-12-14,peer,org,Gensyn,hf_downloads_all_time,43682465
+2026-12-14,peer,org,Gensyn,hf_downloads_30d,734
+2026-12-14,peer,org,Gensyn,hf_downloads_all_time,43682492
 2026-12-14,peer,org,Gensyn,hf_items,10
 2026-12-14,peer,org,Gensyn,hf_likes,85
-2026-12-14,peer,org,Nous Research,github_followers,11076
-2026-12-14,peer,org,Nous Research,github_forks,65925
+2026-12-14,peer,org,Nous Research,github_followers,11085
+2026-12-14,peer,org,Nous Research,github_forks,66025
 2026-12-14,peer,org,Nous Research,github_repos,70
-2026-12-14,peer,org,Nous Research,github_stars,290400
-2026-12-14,peer,org,Nous Research,hf_downloads_30d,1211201
-2026-12-14,peer,org,Nous Research,hf_downloads_all_time,68521298
+2026-12-14,peer,org,Nous Research,github_stars,290699
+2026-12-14,peer,org,Nous Research,hf_downloads_30d,1218071
+2026-12-14,peer,org,Nous Research,hf_downloads_all_time,68563419
 2026-12-14,peer,org,Nous Research,hf_items,169
 2026-12-14,peer,org,Nous Research,hf_likes,14338
 2026-12-14,peer,org,Prime Intellect,github_followers,1637
-2026-12-14,peer,org,Prime Intellect,github_forks,4590
+2026-12-14,peer,org,Prime Intellect,github_forks,4589
 2026-12-14,peer,org,Prime Intellect,github_repos,26
-2026-12-14,peer,org,Prime Intellect,github_stars,33410
-2026-12-14,peer,org,Prime Intellect,hf_downloads_30d,214649
-2026-12-14,peer,org,Prime Intellect,hf_downloads_all_time,4705983
+2026-12-14,peer,org,Prime Intellect,github_stars,33422
+2026-12-14,peer,org,Prime Intellect,hf_downloads_30d,202345
+2026-12-14,peer,org,Prime Intellect,hf_downloads_all_time,4707884
 2026-12-14,peer,org,Prime Intellect,hf_items,137
 2026-12-14,peer,org,Prime Intellect,hf_likes,1249
 2026-12-14,peer,repo,AI45Lab/REEF,forks,10
 2026-12-14,peer,repo,AI45Lab/REEF,stars,80
-2026-12-14,peer,repo,Ikaleio/dubias,forks,153
-2026-12-14,peer,repo,Ikaleio/dubias,stars,3969
+2026-12-14,peer,repo,Ikaleio/dubias,forks,158
+2026-12-14,peer,repo,Ikaleio/dubias,stars,4054
 2026-12-14,peer,repo,LUMIA-Group/HuRef,forks,3
 2026-12-14,peer,repo,LUMIA-Group/HuRef,stars,15
 2026-12-14,peer,repo,MineDojo/Voyager,forks,710
 2026-12-14,peer,repo,MineDojo/Voyager,stars,7369
-2026-12-14,peer,repo,NousResearch/hermes-agent,forks,62451
-2026-12-14,peer,repo,NousResearch/hermes-agent,stars,271761
+2026-12-14,peer,repo,NousResearch/hermes-agent,forks,62550
+2026-12-14,peer,repo,NousResearch/hermes-agent,stars,272043
 2026-12-14,peer,repo,ShengranHu/ADAS,forks,242
 2026-12-14,peer,repo,ShengranHu/ADAS,stars,1676
 2026-12-14,peer,repo,THU-BPM/MarkLLM,forks,100
 2026-12-14,peer,repo,THU-BPM/MarkLLM,stars,1100
 2026-12-14,peer,repo,algorithmicsuperintelligence/openevolve,forks,1263
-2026-12-14,peer,repo,algorithmicsuperintelligence/openevolve,stars,8010
+2026-12-14,peer,repo,algorithmicsuperintelligence/openevolve,stars,8015
 2026-12-14,peer,repo,cnut1648/Model-Fingerprint,forks,8
 2026-12-14,peer,repo,cnut1648/Model-Fingerprint,stars,52
 2026-12-14,peer,repo,gepa-ai/gepa,forks,661
-2026-12-14,peer,repo,gepa-ai/gepa,stars,7816
+2026-12-14,peer,repo,gepa-ai/gepa,stars,7824
 2026-12-14,peer,repo,google-deepmind/synthid-text,forks,119
 2026-12-14,peer,repo,google-deepmind/synthid-text,stars,1278
 2026-12-14,peer,repo,hengvt/ProFLingo,forks,0
 2026-12-14,peer,repo,hengvt/ProFLingo,stars,7
 2026-12-14,peer,repo,i-gao/model-equality-testing,forks,4
 2026-12-14,peer,repo,i-gao/model-equality-testing,stars,24
-2026-12-14,peer,repo,jennyzzt/dgm,forks,476
-2026-12-14,peer,repo,jennyzzt/dgm,stars,2611
+2026-12-14,peer,repo,jennyzzt/dgm,forks,477
+2026-12-14,peer,repo,jennyzzt/dgm,stars,2617
 2026-12-14,peer,repo,pasquini-dario/LLMmap,forks,54
-2026-12-14,peer,repo,pasquini-dario/LLMmap,stars,527
+2026-12-14,peer,repo,pasquini-dario/LLMmap,stars,528
 2026-12-14,peer,repo,sentient-agi/EvoSkill,forks,150
 2026-12-14,peer,repo,sentient-agi/EvoSkill,stars,1372
 2026-12-14,peer,repo,sentient-agi/OML-1.0-Fingerprinting,forks,233
-2026-12-14,peer,repo,sentient-agi/OML-1.0-Fingerprinting,stars,3486
+2026-12-14,peer,repo,sentient-agi/OML-1.0-Fingerprinting,stars,3488
 2026-12-14,peer,repo,shaoshuo-ss/LeaFBench,forks,3
 2026-12-14,peer,repo,shaoshuo-ss/LeaFBench,stars,21
 2026-12-14,peer,repo,unclecode/modelprint,forks,15
