@@ -162,8 +162,8 @@ Over the last 7 days, Sentient ranks **3rd of 4** for GitHub star growth and **2
 
 | Org | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Org followers |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Nous Research | 294,025 | +3,326 | +1.1% | — | — | 11,300 |
-| Prime Intellect | 33,644 | +222 | +0.7% | — | — | 1,653 |
+| Nous Research | 294,100 | +3,401 | +1.2% | — | — | 11,303 |
+| Prime Intellect | 33,653 | +231 | +0.7% | — | — | 1,653 |
 | **Sentient** | 14,253 | +22 | +0.2% | — | — | 775 |
 | Gensyn | 2,821 | +2 | +0.1% | — | — | 619 |
 
@@ -171,19 +171,19 @@ Over the last 7 days, Sentient ranks **3rd of 4** for GitHub star growth and **2
 
 | Org | Downloads, all time | All time, 7 days | Growth, 7 days | All time, 30 days | Growth, 30 days | Likes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Prime Intellect | 4,764,446 | +56,562 | +1.2% | — | — | 1,393 |
+| Prime Intellect | 4,764,446 | +56,562 | +1.2% | — | — | 1,404 |
 | **Sentient** | 126,578 | +1,142 | +0.9% | — | — | 151 |
-| Nous Research | 68,898,242 | +334,823 | +0.5% | — | — | 14,568 |
+| Nous Research | 68,898,242 | +334,823 | +0.5% | — | — | 14,575 |
 | Gensyn | 43,682,650 | +158 | 0.0% | — | — | 85 |
 
 ### Fingerprinting and model verification
 
 | Repo | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Forks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Ikaleio/dubias](https://github.com/Ikaleio/dubias) | 6,176 | +2,122 | +52.3% | — | — | 191 |
+| [Ikaleio/dubias](https://github.com/Ikaleio/dubias) | 6,231 | +2,177 | +53.7% | — | — | 192 |
 | [unclecode/modelprint](https://github.com/unclecode/modelprint) | 141 | +2 | +1.4% | — | — | 15 |
 | [pasquini-dario/LLMmap](https://github.com/pasquini-dario/LLMmap) | 532 | +4 | +0.8% | — | — | 54 |
-| [google-deepmind/synthid-text](https://github.com/google-deepmind/synthid-text) | 1,281 | +3 | +0.2% | — | — | 118 |
+| [google-deepmind/synthid-text](https://github.com/google-deepmind/synthid-text) | 1,282 | +4 | +0.3% | — | — | 118 |
 | [THU-BPM/MarkLLM](https://github.com/THU-BPM/MarkLLM) | 1,102 | +2 | +0.2% | — | — | 100 |
 | [cnut1648/Model-Fingerprint](https://github.com/cnut1648/Model-Fingerprint) | 52 | 0 | 0.0% | — | — | 8 |
 | [i-gao/model-equality-testing](https://github.com/i-gao/model-equality-testing) | 24 | 0 | 0.0% | — | — | 4 |
@@ -199,9 +199,9 @@ Over the last 7 days, Sentient ranks **3rd of 4** for GitHub star growth and **2
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [**sentient-agi/EvoSkill**](https://github.com/sentient-agi/EvoSkill) | 1,400 | +28 | +2.0% | — | — | 152 |
 | [gepa-ai/gepa](https://github.com/gepa-ai/gepa) | 7,923 | +99 | +1.3% | — | — | 675 |
-| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | 275,120 | +3,077 | +1.1% | — | — | 62,908 |
-| [algorithmicsuperintelligence/openevolve](https://github.com/algorithmicsuperintelligence/openevolve) | 8,081 | +66 | +0.8% | — | — | 1,280 |
-| [jennyzzt/dgm](https://github.com/jennyzzt/dgm) | 2,636 | +19 | +0.7% | — | — | 482 |
+| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | 275,190 | +3,147 | +1.2% | — | — | 62,933 |
+| [algorithmicsuperintelligence/openevolve](https://github.com/algorithmicsuperintelligence/openevolve) | 8,083 | +68 | +0.8% | — | — | 1,281 |
+| [jennyzzt/dgm](https://github.com/jennyzzt/dgm) | 2,637 | +20 | +0.8% | — | — | 482 |
 | [MineDojo/Voyager](https://github.com/MineDojo/Voyager) | 7,389 | +20 | +0.3% | — | — | 709 |
 | [ShengranHu/ADAS](https://github.com/ShengranHu/ADAS) | 1,677 | +1 | +0.1% | — | — | 243 |
 
