@@ -301,7 +301,8 @@ def fetch_star_histories(repos, today, get=None):
 def star_history_repos(cfg, own_repos):
     """Every repo a launch or a chart names, plus the repos to save to star_history.csv."""
     wanted = {r for la in cfg.get("launches", []) for r in launch_repos(la, own_repos)}
-    wanted |= {r for ch in cfg.get("charts", []) for r in ch.get("repos", [])}
+    wanted |= {r for ch in cfg.get("charts", []) if ch.get("kind") != "repo_growth"   # drawn from daily snapshots
+               for r in ch.get("repos", [])}
     if any(ch.get("kind") in ("stars_total", "stars_by_repo") for ch in cfg.get("charts", [])):
         wanted |= set(own_repos)
     return sorted(wanted | set(cfg.get("star_history_repos", [])))
@@ -352,6 +353,7 @@ def save_star_history(series, repos, path=STAR_HISTORY_CSV):
 #   stars_by_repo our biggest repos' stars over time, log scale
 #   metric        one of our daily-tracked totals (forks, followers, downloads, likes)
 #   peers         our growth next to each peer's, as % change since tracking began
+#   repo_growth   star growth of chosen repos (a peer_repo_groups group), as % change since tracking began
 
 CHARTS_DIR = os.path.join(HERE, "data", "charts")
 CHART_RED = "#D62828"
@@ -364,7 +366,8 @@ METRIC_LABELS = {"github_stars": "GitHub Stars", "github_forks": "Forks", "githu
                  "hf_downloads_all_time": "Downloads", "hf_downloads_30d": "Downloads, last 30 days",
                  "hf_likes": "Likes"}
 CHART_SECTIONS = {"stars_total": "Sentient on GitHub", "stars_by_repo": "Sentient on GitHub",
-                  "metric": "Tracked daily", "peers": "Compared with peers", "star_history": "Compared with peers"}
+                  "metric": "Tracked daily", "peers": "Compared with peers", "repo_growth": "Compared with peers",
+                  "star_history": "Compared with peers"}
 
 
 def fetch_bytes(url):
@@ -486,7 +489,7 @@ def render_line_chart(lines, scale="log", y_title="GitHub Stars", markers=None, 
     value_fmt = value_fmt or ((lambda v: f"{v:+.{decimals}f}%") if percent else (lambda v: f"{v:,}"))
 
     W, R, T, B = 1080, 86, 14, 60
-    L = 80 + max(0, max(len(lab) for _, lab in yticks) - 4) * 10   # room for long tick labels
+    L = 80 + max(0, max(len(lab) for _, lab in yticks) - (3 if percent else 4)) * 10   # room for long tick labels
     H = 420
     PW, PH = W - L - R, H - T - B
 
@@ -567,6 +570,11 @@ def render_line_chart(lines, scale="log", y_title="GitHub Stars", markers=None, 
         if placed and yy - placed[-1][0] < 19:
             yy = placed[-1][0] + 19
         placed.append((yy, ln))
+    for i in range(len(placed) - 1, -1, -1):        # many labels: move them up so none falls below the axis
+        limit = T + PH if i == len(placed) - 1 else placed[i + 1][0] - 19
+        if placed[i][0] <= limit:
+            break
+        placed[i] = (limit, placed[i][1])
     for yy, ln in placed:
         bold = ' font-weight="700"' if ln.get("ours") else ""
         text.append(f'<text x="{L+PW+16}" y="{yy+6:.1f}" font-size="20"{bold}>{e(value_fmt(ln["points"][-1][1]))}</text>')
@@ -645,6 +653,43 @@ def org_series(history, metric, peer=None):
     return out
 
 
+def repo_series(history, repo):
+    """[(date, stars)] of one repo per snapshot day, from the peer repo rows (or our own repo rows)."""
+    out = []
+    for d, snap in sorted(snapshots(history).items()):
+        v = snap.get(("peer", "repo", repo, "stars"))
+        if v is None:
+            v = snap.get(("github", "repo", repo, "stars"))
+        if v is not None:
+            out.append((dt.date.fromisoformat(d), v))
+    return out
+
+
+def growth_lines(named, ours):
+    """Lines of % change since the first day every series has, and that day; (None, None) if fewer than two.
+
+    named: [(name, [(date, value)])]. Ours are red, the rest black to grey by growth.
+    """
+    named = [(n, pts) for n, pts in named if len(pts) >= 2]
+    if len(named) < 2:
+        return None, None
+    common = max(pts[0][0] for _, pts in named)   # the first day every series has
+    lines = []
+    for n, pts in named:
+        base = dict(pts).get(common)
+        if not base:
+            continue
+        lines.append({"name": n, "ours": n in ours,
+                      "points": [(d, (v / base - 1) * 100) for d, v in pts if d >= common]})
+    mine = [ln for ln in lines if ln["ours"]]
+    others = sorted((ln for ln in lines if not ln["ours"]), key=lambda ln: -ln["points"][-1][1])
+    for ln, c in zip(others, grey_shades(len(others))):
+        ln["color"] = c
+    for ln in mine:
+        ln["color"] = CHART_RED
+    return mine + others, common
+
+
 def chart_parts(chart, cfg, series, history, own, today):
     """Build one chart's drawing from its kind, or None if there's nothing to draw yet."""
     kind = chart.get("kind", "star_history")
@@ -678,25 +723,20 @@ def chart_parts(chart, cfg, series, history, own, today):
         metric = chart["metric"]
         orgs = [(name, org_series(history, metric))] + [(p["name"], org_series(history, metric, p["name"]))
                                                        for p in cfg.get("peers", [])]
-        orgs = [(n, pts) for n, pts in orgs if len(pts) >= 2]
-        if len(orgs) < 2:
+        lines, common = growth_lines(orgs, {name})
+        if not lines:
             return None
-        common = max(pts[0][0] for _, pts in orgs)   # the first day every org has
-        lines = []
-        for n, pts in orgs:
-            base = dict(pts).get(common)
-            if not base:
-                continue
-            lines.append({"name": n, "ours": n == name,
-                          "points": [(d, (v / base - 1) * 100) for d, v in pts if d >= common]})
-        ours = [ln for ln in lines if ln["ours"]]
-        others = sorted((ln for ln in lines if not ln["ours"]), key=lambda ln: -ln["points"][-1][1])
-        for ln, c in zip(others, grey_shades(len(others))):
-            ln["color"] = c
-        for ln in ours:
-            ln["color"] = CHART_RED
-        return render_line_chart(ours + others, scale="linear", percent=True,
+        return render_line_chart(lines, scale="linear", percent=True,
                                  y_title=f"Growth since {common.strftime('%b')} {common.day} (%)")
+    if kind == "repo_growth":
+        group = next((g for g in cfg.get("peer_repo_groups", []) if g.get("title") == chart.get("group")), {})
+        repos = chart.get("repos") or group.get("ours", []) + group.get("theirs", [])
+        ours = set(chart.get("ours", group.get("ours", [])))
+        lines, common = growth_lines([(r, repo_series(history, r)) for r in repos], ours)
+        if not lines:
+            return None
+        return render_line_chart(lines, scale="linear", percent=True,
+                                 y_title=f"Star growth since {common.strftime('%b')} {common.day} (%)")
     raise ValueError(f"unknown chart kind: {kind}")
 
 
@@ -707,6 +747,7 @@ def write_charts(cfg, series, today, history=None, own=(), out_dir=CHARTS_DIR, f
         return []
     names = "".join(r for ch in charts for r in ch.get("repos", [])) + "".join(own)
     names += "".join(p["name"] for p in cfg.get("peers", [])) + cfg.get("name", "Sentient")
+    names += "".join(r for g in cfg.get("peer_repo_groups", []) for r in g.get("ours", []) + g.get("theirs", []))
     names += "".join(la.get("short", la["name"]) for la in cfg.get("launches", []))
     font = (font_fetch or chart_font)(CHART_TEXT + names)
     os.makedirs(out_dir, exist_ok=True)
@@ -728,7 +769,7 @@ SECTION_NOTES = {
     "Sentient on GitHub": "Rebuilt from GitHub's daily star history, so these go back to each repo's first star. "
                           "Dashed lines mark launches.",
     "Tracked daily": "From the tracker's daily snapshots, which started on {first}. They fill in as days are added.",
-    "Compared with peers": "Growth charts show each org's change since the first day all of them were tracked, "
+    "Compared with peers": "Growth charts show each org's or repo's change since the first day all of them were tracked, "
                            "as a share of where it started, so big and small orgs compare fairly. Star history "
                            "charts use a log scale: each step up is 10× more stars. Ours are in red.",
 }

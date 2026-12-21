@@ -43,6 +43,10 @@
     {"kind": "metric", "metric": "hf_likes", "title": "Hugging Face likes", "file": "hf-likes.svg"},
     {"kind": "peers", "metric": "github_stars", "title": "GitHub star growth, Sentient and peers", "file": "peers-github-stars.svg"},
     {"kind": "peers", "metric": "hf_downloads_all_time", "title": "Hugging Face download growth, Sentient and peers", "file": "peers-hf-downloads.svg"},
+    {"kind": "peers", "metric": "github_followers", "title": "GitHub org follower growth, Sentient and peers", "file": "peers-github-followers.svg"},
+    {"kind": "peers", "metric": "github_forks", "title": "GitHub fork growth, Sentient and peers", "file": "peers-github-forks.svg"},
+    {"kind": "repo_growth", "group": "Self-improving agents", "title": "Star growth, EvoSkill and self-improving agent repos", "file": "growth-self-improving-agents.svg"},
+    {"kind": "repo_growth", "group": "Fingerprinting and model verification", "title": "Star growth, OML 1.0 Fingerprinting and fingerprinting repos", "file": "growth-fingerprinting.svg"},
     {"title": "Fingerprinting model ownership", "file": "fingerprinting-ownership.svg", "ours": ["sentient-agi/OML-1.0-Fingerprinting"], "repos": ["sentient-agi/OML-1.0-Fingerprinting", "AI45Lab/REEF", "cnut1648/Model-Fingerprint", "LUMIA-Group/HuRef", "hengvt/ProFLingo"], "kind": "star_history"},
     {"title": "LLM fingerprinting and model verification", "file": "fingerprinting-verification.svg", "ours": ["sentient-agi/OML-1.0-Fingerprinting"], "repos": ["sentient-agi/OML-1.0-Fingerprinting", "Ikaleio/dubias", "google-deepmind/synthid-text", "THU-BPM/MarkLLM", "pasquini-dario/LLMmap", "unclecode/modelprint"], "kind": "star_history"},
     {"title": "Self-improving agents", "file": "self-improving-agents.svg", "ours": ["sentient-agi/EvoSkill"], "repos": ["sentient-agi/EvoSkill", "NousResearch/hermes-agent", "algorithmicsuperintelligence/openevolve", "gepa-ai/gepa", "MineDojo/Voyager", "jennyzzt/dgm", "ShengranHu/ADAS"], "kind": "star_history"}

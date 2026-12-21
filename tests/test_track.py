@@ -581,6 +581,24 @@ class MoreChartTests(unittest.TestCase):
         self.assertNotIn("Ghost Lab", svg)                            # no numbers, no line
         self.assertIn(f'stroke="{track.CHART_RED}"', svg)
 
+    def test_repo_growth_chart(self):
+        history = PeerTests.build(PeerTests(), 9)                     # ours +10 stars a day, HuRef +100
+        chart = {"kind": "repo_growth", "group": "Fingerprinting"}
+        parts = track.chart_parts(chart, self.CFG, {}, history, [], "2026-12-12")
+        svg = track.svg_document(parts)
+        self.assertIn(">Star growth since Dec 1 (%)</text>", svg)
+        self.assertIn('font-weight="700">+26.7%</text>', svg)        # ours: 380 / 300
+        self.assertIn(">+800.0%</text>", svg)                         # HuRef: 900 / 100
+        self.assertIn(">LUMIA-Group/HuRef</text>", svg)
+        self.assertNotIn("missing/repo", svg)                         # no numbers, no line
+        self.assertIn(f'stroke="{track.CHART_RED}"', svg)
+        # Repos can also be listed by hand, and one day isn't enough to draw.
+        listed = {"kind": "repo_growth", "repos": ["LUMIA-Group/HuRef", "sentient-agi/fingerprinting"]}
+        self.assertIsNotNone(track.chart_parts(listed, self.CFG, {}, history, [], "2026-12-12"))
+        self.assertIsNone(track.chart_parts(chart, self.CFG, {}, PeerTests.build(PeerTests(), 1), [], "2026-12-12"))
+        self.assertEqual(track.chart_section(chart), "Compared with peers")
+        self.assertEqual(track.star_history_repos({"charts": [listed]}, []), [])   # no star history needed
+
     def test_peer_chart_needs_two_orgs(self):
         self.assertIsNone(track.chart_parts({"kind": "peers", "metric": "github_stars"}, CFG, {},
                                             HistoryTests.build(HistoryTests(), 3), [], "2026-12-12"))

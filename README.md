@@ -59,7 +59,7 @@ The "Charts" section, right after the totals, is drawn fresh on every run in the
 
 - **Sentient on GitHub:** all our repos' stars added up over time, with launches from `launches` marked as dashed lines (each launch's `short` name is the label), and our five biggest repos side by side. These come from GitHub's daily star history, so they go back to each repo's first star.
 - **Tracked daily:** forks, org followers, Hugging Face downloads (all time and last 30 days) and likes. GitHub and Hugging Face don't publish the history of these, so they start on the tracker's first day and fill in as days are added. The scale fits the numbers, so small day-to-day changes show.
-- **Compared with peers:** our growth next to each peer's, as a percentage since the first day all of them were tracked (so big and small orgs compare fairly), and star history charts for chosen repos on a log scale (each step up is 10× more stars, so small repos stay visible next to big ones).
+- **Compared with peers:** our growth next to each peer's (stars, Hugging Face downloads, org followers and forks), and our products' star growth next to similar repos, as a percentage since the first day all of them were tracked (so big and small ones compare fairly), and star history charts for chosen repos on a log scale (each step up is 10× more stars, so small repos stay visible next to big ones).
 
 Each entry in `charts` has a `title`, a `file` name and a `kind`:
 
@@ -69,6 +69,7 @@ Each entry in `charts` has a `title`, a `file` name and a `kind`:
 | `stars_by_repo` | Our biggest repos' stars | `top`: how many (default 5) |
 | `metric` | One of our daily totals | `metric`: `github_forks`, `github_followers`, `hf_downloads_all_time`, `hf_downloads_30d` or `hf_likes` |
 | `peers` | Our growth and each peer's | `metric`: `github_stars` or any of the above |
+| `repo_growth` | Star growth of our repo and similar ones, from the daily snapshots | `group`: the `title` of a `peer_repo_groups` entry (or `repos`, and `ours` for the repos drawn in red) |
 | `star_history` | Stars over time for any repos | `repos`, and `ours` for the repos drawn in red |
 
 The handwriting font is Patrick Hand (SIL Open Font License). Each run asks Google Fonts for just the letters the charts use and builds them into the files, so they look the same everywhere. If that fails, the charts fall back to Comic Sans.
