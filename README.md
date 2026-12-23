@@ -90,6 +90,17 @@ To add a peer, copy one of the lines under `peers` and change the names. A name 
 
 The "Compared with peers" section at the end of `REPORT.md` puts us next to each peer. Growth is each change as a share of where it started (for example +2.1% stars in 7 days), so a small org and a big one compare fairly. The orgs and repos in each table are sorted by 7-day growth, so the fastest-growing is on top, and the line above the tables says where we rank. Like our own change columns, growth fills in once peers have 7 days of history.
 
+## Competitor launch alerts
+
+Right after each daily run, a second workflow, **Competitor launch alerts**, checks the peers in `config.json` and writes what it finds to [`ALERTS.md`](ALERTS.md):
+
+- **Jumps:** a repo, model or dataset that gained at least 3 times its usual daily stars, likes or downloads. Each comes with clues to the cause: GitHub releases and Hacker News stories from the last 7 days. They are leads to check, not proof.
+- **New releases:** repos, models and datasets a peer org published in the last 3 days.
+
+Repos in `peer_repo_groups` are checked from the first run, because `data/history.csv` already has their numbers. The peer orgs' other repos, models and datasets need 6 days of numbers first, saved in `data/competitors.csv`. Every alert is also logged in `data/alerts.csv`.
+
+To make alerts more or less sensitive, add an `alerts` section to `config.json`, for example `"alerts": {"times_typical": 4, "min_gain": {"stars": 50}}`. All the settings are listed under `DEFAULTS` in `alerts.py`. To see which jumps the current settings find in the saved data, run `python3 alerts.py --replay`.
+
 ## Good to know
 
 - Peer numbers are saved in `data/history.csv` with `peer` in the source column, so they never count towards our own totals.
