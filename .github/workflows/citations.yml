@@ -1,0 +1,85 @@
+name: Track EvoSkill citations
+
+on:
+  schedule:
+    - cron: "17 10 * * *"   # every day at 10:17 UTC (4:17 AM in Costa Rica)
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write             # lets the job commit the citation files
+
+concurrency:
+  group: track-adoption       # never runs at the same time as the adoption tracker
+  cancel-in-progress: false
+
+jobs:
+  citations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch citing papers from Semantic Scholar
+        env:
+          S2_API_KEY: ${{ secrets.S2_API_KEY }}   # optional: works without it, just slower when busy
+        run: |
+          python3 - <<'PY'
+          import csv, datetime, json, os, sys, time, urllib.error, urllib.request
+
+          BASE = os.environ.get("S2_BASE", "https://api.semanticscholar.org")
+          URL = BASE + "/graph/v1/paper/arXiv:2603.02766/citations?fields=title,authors,publicationDate,externalIds,url&limit=1000&offset="
+          KEY = os.environ.get("S2_API_KEY", "").strip()
+
+          def get(url):
+              for attempt in range(6):
+                  try:
+                      req = urllib.request.Request(url, headers={"x-api-key": KEY} if KEY else {})
+                      with urllib.request.urlopen(req, timeout=60) as r:
+                          return json.load(r)
+                  except urllib.error.HTTPError as e:
+                      if e.code != 429 and e.code < 500:
+                          sys.exit(f"Semantic Scholar answered HTTP {e.code}. If it is 401 or 403, check the S2_API_KEY secret.")
+                      problem = f"HTTP {e.code}"
+                  except OSError as e:
+                      problem = str(e)
+                  wait = int(os.environ.get("S2_WAIT", "20")) * (attempt + 1)
+                  print(f"{problem}; trying again in {wait}s")
+                  time.sleep(wait)
+              sys.exit("Semantic Scholar could not be reached. The old files are unchanged.")
+
+          rows, offset = {}, 0
+          while offset is not None:
+              page = get(URL + str(offset))
+              for item in page.get("data") or []:
+                  p = item.get("citingPaper") or {}
+                  arxiv = (p.get("externalIds") or {}).get("ArXiv") or ""
+                  pid = arxiv or p.get("paperId")
+                  if not pid:
+                      continue
+                  rows[pid] = [pid, p.get("title") or "", "; ".join(a.get("name") or "" for a in p.get("authors") or []),
+                               p.get("publicationDate") or "", f"https://arxiv.org/abs/{arxiv}" if arxiv else p.get("url") or ""]
+              offset = page.get("next")
+          if not rows:
+              sys.exit("Semantic Scholar returned no papers, so the old files are unchanged.")
+
+          os.makedirs("data", exist_ok=True)
+          with open("data/evoskill_citations.csv", "w", newline="", encoding="utf-8") as f:
+              w = csv.writer(f)
+              w.writerow(["paper_id", "title", "authors", "published", "link"])
+              w.writerows(sorted(rows.values(), key=lambda r: (r[3], r[0]), reverse=True))
+          with open("data/evoskill_citations_meta.json", "w") as f:
+              json.dump({"fetched_on": datetime.datetime.now(datetime.timezone.utc).date().isoformat(), "total": len(rows)}, f)
+          print(f"Saved {len(rows)} citing papers.")
+          PY
+
+      - name: Save the data
+        run: |
+          git config user.name "adoption-tracker"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/evoskill_citations.csv data/evoskill_citations_meta.json
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "EvoSkill citations $(date -u +%F)"
+            git push
+          fi
