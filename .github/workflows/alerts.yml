@@ -1,0 +1,42 @@
+name: Competitor launch alerts
+
+on:
+  workflow_run:               # runs each day, right after the tracker finishes
+    workflows: ["Track adoption"]
+    types: [completed]
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write             # lets the job commit the alerts
+
+concurrency:
+  group: track-adoption       # never runs at the same time as the other trackers
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}   # includes the numbers the tracker just saved
+
+      - name: Look for jumps and new releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 alerts.py
+
+      - name: Save the data
+        if: always()
+        run: |
+          git config user.name "adoption-tracker"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/competitors.csv data/alerts.csv ALERTS.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "Competitor alerts $(date -u +%F)"
+            git push
+          fi
