@@ -1,0 +1,112 @@
+name: Track EvoSkill citations on Google Scholar
+
+on:
+  schedule:
+    - cron: "11 10 * * 1"   # every Monday at 10:11 UTC (4:11 AM in Costa Rica)
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write             # lets the job commit the citation files
+
+concurrency:
+  group: track-adoption       # never runs at the same time as the other trackers
+  cancel-in-progress: false
+
+jobs:
+  scholar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch citing papers from Google Scholar through SerpApi
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: |
+          python3 - <<'PY'
+          import csv, datetime, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+
+          KEY = os.environ.get("SERPAPI_KEY", "").strip()
+          if not KEY:
+              sys.exit("The SERPAPI_KEY secret is missing. Add it under Settings > Secrets and variables > Actions.")
+          BASE = os.environ.get("SERPAPI_BASE", "https://serpapi.com")
+          MAX_SEARCHES = 40            # hard stop, so one run can never use up the monthly allowance
+          used = 0
+
+          def search(**params):
+              global used
+              query = urllib.parse.urlencode({"engine": "google_scholar", "hl": "en", "api_key": KEY, **params})
+              for attempt in range(4):
+                  if used >= MAX_SEARCHES:
+                      sys.exit(f"Stopped after {MAX_SEARCHES} searches. The old files are unchanged.")
+                  used += 1
+                  try:
+                      with urllib.request.urlopen(f"{BASE}/search.json?{query}", timeout=90) as r:
+                          data = json.load(r)
+                      error = data.get("error") or ""
+                      if not error or "returned any results" in error:
+                          return data
+                      problem = error
+                  except urllib.error.HTTPError as e:
+                      if e.code in (400, 401, 403, 429):
+                          sys.exit(f"SerpApi answered HTTP {e.code}. 401 or 403: check the SERPAPI_KEY secret. 429: this month's searches may be used up.")
+                      problem = f"HTTP {e.code}"
+                  except OSError as e:
+                      problem = type(e).__name__
+                  print(f"{problem}; trying again")
+                  time.sleep(int(os.environ.get("SERPAPI_WAIT", "15")) * (attempt + 1))
+              sys.exit("SerpApi could not be reached. The old files are unchanged.")
+
+          def cited(result):
+              return (result.get("inline_links") or {}).get("cited_by") or {}
+
+          found = search(q='"EvoSkill: Automated Skill Discovery for Multi-Agent Systems"').get("organic_results") or []
+          matches = [r for r in found
+                     if re.sub(r"\W+", " ", r.get("title") or "").strip().lower().startswith("evoskill automated skill discovery")
+                     and cited(r).get("cites_id")]
+          if not matches:
+              sys.exit("EvoSkill was not found on Google Scholar. The old files are unchanged.")
+          paper = max(matches, key=lambda r: cited(r).get("total") or 0)
+          listed = cited(paper).get("total") or 0
+
+          rows, start = {}, 0
+          while True:
+              page = search(cites=cited(paper)["cites_id"], start=start, num=20, filter=0).get("organic_results") or []
+              for r in page:
+                  info = r.get("publication_info") or {}
+                  summary, link = info.get("summary") or "", r.get("link") or ""
+                  years = re.findall(r"\b20\d\d\b", summary)
+                  arxiv = re.search(r"arxiv\.org/\w+/(\d{4}\.\d{4,5})", link)
+                  key = r.get("result_id") or r.get("title")
+                  if key:
+                      rows[key] = [key, arxiv.group(1) if arxiv else "", r.get("title") or "", summary.split(" - ")[0],
+                                   years[-1] if years else "", link]
+              if not page or start + 20 >= max(listed, 1) + 40:
+                  break
+              start += 20
+
+          if not rows or len(rows) < 0.8 * listed:
+              sys.exit(f"Only {len(rows)} of about {listed} papers came back, so the old files are unchanged. Run it again later.")
+
+          os.makedirs("data", exist_ok=True)
+          with open("data/evoskill_scholar.csv", "w", newline="", encoding="utf-8") as f:
+              w = csv.writer(f)
+              w.writerow(["scholar_id", "arxiv_id", "title", "authors", "year", "link"])
+              w.writerows(sorted(rows.values(), key=lambda r: (r[4], r[1], r[0]), reverse=True))
+          with open("data/evoskill_scholar_meta.json", "w") as f:
+              json.dump({"fetched_on": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+                         "listed": listed, "fetched": len(rows), "searches_used": used}, f)
+          print(f"Saved {len(rows)} papers. Google Scholar lists {listed}. Used {used} searches.")
+          PY
+
+      - name: Save the data
+        run: |
+          git config user.name "adoption-tracker"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/evoskill_scholar.csv data/evoskill_scholar_meta.json
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "EvoSkill Google Scholar citations $(date -u +%F)"
+            git push
+          fi
