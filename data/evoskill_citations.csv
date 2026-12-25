@@ -1,6 +1,8 @@
 paper_id,title,authors,published,link
+2612.39974,"SpeechReader: Text LLMs Understand, Edit, and Generate Speech without Ever Hearing It",Yi-Jen Shih; Hao-He Liu; Pu-Yuan Peng; David F. Harwath; Abdel-rahman Mohamed,2026-12-23,https://arxiv.org/abs/2612.39974
+2612.39189,MetaEnv: Learning to Build an Agent-Native World,Zihao Li; Si-Rui Chen; Xu-Ying Ning; Tian-Xin Wei; Xi-Yuan Yang; Jing-Rui He,2026-12-23,https://arxiv.org/abs/2612.39189
 2612.32926,GeoSkill: Benchmarking and Evolving Domain Skills for Remote-Sensing Multimodal Agents,Feng-Xiang Wang; Yue-Ying Li; Mingshuo Chen; Qiu-Yang Yu; Hao-Xiang Xia; Bo Miao; Ya-Jie Yang; Hao Chen; Hai-Yan Zhao; Wen-Jing Yang; Long Lan,2026-12-20,https://arxiv.org/abs/2612.32926
-2612.32245,Skill-$\pi$: Skill-Policy Co-Evolution for Self-Improving Multimodal Reasoning,Ping-Yi Miao; Xian-Lai Chen; Yun-Bo Wang; Yu-Xin Peng,2026-12-19,https://arxiv.org/abs/2612.32245
+2612.32245,Skill-$π$: Skill-Policy Co-Evolution for Self-Improving Multimodal Reasoning,Ping-Yi Miao; Xian-Lai Chen; Yun-Bo Wang; Yu-Xin Peng,2026-12-19,https://arxiv.org/abs/2612.32245
 2612.27668,Governing an AI-Built Evaluation: A Controlled Study of the audit-xls Agent Skill,Gregory M. Ruddell,2026-12-17,https://arxiv.org/abs/2612.27668
 2612.27552,acumen: optimizing package-specific agentic skills,Pau Badia-i-Mompel; Severin Dicks; T. Treis; Fabian J. Theis; A. Kundaje,2026-12-16,https://arxiv.org/abs/2612.27552
 2612.26833,When Skill Libraries Help Coding Agents: Lessons for Practice,Kishanthan Thangarajah; Bo-Yuan Chen; Ahmed E. Hassan,2026-12-16,https://arxiv.org/abs/2612.26833
@@ -10,7 +12,7 @@ paper_id,title,authors,published,link
 2612.11205,SAIL-RL: Supervising Diffusion Reinforcement Learning with Agents in the Loop,Jun-Yi Wu; Yu-Chao Gu; Jun-Yu Chen; Wen-Hang Ge; Song Han; Han Cai,2026-12-07,https://arxiv.org/abs/2612.11205
 2612.10971,EvoSVA: Evolutionary SVA Generation via Skill Learning from Verification Trajectories,Wen-Bin Che; Hong-Ce Zhang,2026-12-07,https://arxiv.org/abs/2612.10971
 2612.01870,ReBranch: Self-Evolving Agents through Retrospective Branching,Jie Deng; Dan Liu; Li-Bo Zhang,2026-12-01,https://arxiv.org/abs/2612.01870
-2611.40798,AgentAssemble: Self-Improving Agents for Articulated 3D Asset Assembly,Lian Fu; Feng-Bi Lan; Rui-Han Yu; Kai-Peng Zhang; Zhi-Xiang Wang,2026-11-30,https://arxiv.org/abs/2611.40798
+2611.40798,AgentAssemble: Self-Improving Agents for Articulated 3D Asset Assembly,Lian Fu; Feng-Bo Lan; Rui-Han Yu; Kai-Peng Zhang; Zhi-Xiang Wang,2026-11-30,https://arxiv.org/abs/2611.40798
 2611.35621,EvoMoSkill: Evolving a Mixture-of-Skills for LLM Agents,Ke-Hua Feng; Yu-Qi Tang; Qiang Zhang; Ke-Yan Ding; Hua-Jun Chen,2026-11-26,https://arxiv.org/abs/2611.35621
 2611.34250,MedSkill-E$^{2}$: Evaluating and Evolving Skills for Medical Agents,Jing-Jing Hua; Shao-Cong Wei; Jiang-Han Shen; Jun-Zhi Ning; M. Cen; Cheng Tang; Zi-Yan Huang; Jie Li; Feng-Shuo Liu; Kang-Kun Mao; Mou-Xiao Bian; Yi-Rong Chen; Ming Hu; Ji-Yao Liu,2026-11-25,https://arxiv.org/abs/2611.34250
 2611.31794,AGL-SKILL: Coding Harnesses as Agentic Optimizers,Ryan Tsui; Yu-Ge Zhang; Yu-Qing Yang,2026-11-24,https://arxiv.org/abs/2611.31794
