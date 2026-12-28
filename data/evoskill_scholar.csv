@@ -1,10 +1,14 @@
 scholar_id,arxiv_id,title,authors,year,link
+G3j6CklvA2MJ,,VisCurate: Evaluating Behavioral Equivalence of Visual Skills,"MF Ishraq, MF Ishmam, RH Joarder…",2027,https://openaccess.thecvf.com/content/WACV2027/html/Ishraq_VisCurate_Evaluating_Behavioral_Equivalence_of_Visual_Skills_WACV_2027_paper.html
+Nxqn5BOX14kJ,2612.39974,"SpeechReader: Text LLMs Understand, Edit, and Generate Speech without Ever Hearing It","YJ Shih, H Liu, P Peng, D Harwath…",2026,https://arxiv.org/abs/2612.39974
+wFh2_BiQwlgJ,2612.39189,MetaEnv: Learning to Build an Agent-Native World,"Z Li, S Chen, X Ning, T Wei, X Yang, J He",2026,https://arxiv.org/abs/2612.39189
+55PtBb8ghGEJ,2612.32926,GeoSkill: Benchmarking and Evolving Domain Skills for Remote-Sensing Multimodal Agents,"F Wang, Y Li, M Chen, Q Yu, H Xia, B Miao…",2026,https://arxiv.org/abs/2612.32926
 aDeQuHugwfkJ,2612.27668,Governing an AI-Built Evaluation: A Controlled Study of the audit-xls Agent Skill,GM Ruddell,2026,https://arxiv.org/abs/2612.27668
 aSgu4Uqsk-4J,2612.26833,When Skill Libraries Help Coding Agents: Lessons for Practice,"K Thangarajah, B Chen, AE Hassan",2026,https://arxiv.org/abs/2612.26833
 U8d6fUwtroYJ,2612.23244,VideoGeneralist: Coding Agents Are Strong Video Reasoners,"J Fioresi, FC Heilbron, S Ram, M Shah…",2026,https://arxiv.org/abs/2612.23244
 HS8yWeBK_6sJ,2612.16716,GoLoIR: A Global-to-Local Image Restoration Agent with Closed-Loop Mixture-of-Skills Evolution,"Q Guan, X Chen, J Pan",2026,https://arxiv.org/abs/2612.16716
 hATKAftY_4wJ,2612.13587,Reference-Free Skill-Based Self-Evolution for Professional Work,"Z Chen, RS Boppana, L Song, M Khodabandeh…",2026,https://arxiv.org/abs/2612.13587
-b2ZW-5GvqrgJ,2612.11426,Towards Collaborative Intelligence: A Roadmap of Multi-Agent Collaboration,"Y Fu, R Ma, Y Feng, N Wang, C Wang, C Zhang…",2026,https://arxiv.org/abs/2612.11426
+b2ZW-5GvqrgJ,2612.11426,Towards collaborative intelligence: A roadmap of multi-agent collaboration,"Y Fu, R Ma, Y Feng, N Wang, C Wang, C Zhang…",2026,https://arxiv.org/abs/2612.11426
 On4IohzUxfIJ,2612.10971,EvoSVA: Evolutionary SVA Generation via Skill Learning from Verification Trajectories,"W Che, H Zhang",2026,https://arxiv.org/abs/2612.10971
 uE2UZ113ct8J,2612.08318,Do Agents Need Optimized Skills? Simple Rewriting Beats Agentic Optimizers for Coding Agents,"A Kasturi, S Sen, E Lumer, VK Subbiah",2026,https://arxiv.org/abs/2612.08318
 t4WdHY5Hux4J,2612.01870,ReBranch: Self-Evolving Agents through Retrospective Branching,"J Deng, D Liu, L Zhang",2026,https://arxiv.org/abs/2612.01870
@@ -35,7 +39,6 @@ aFDOrIj0LB8J,2610.33929,WebViSE: Scaling Visual Design Intelligence from the Ope
 KXVT8VMDjjAJ,2610.33024,Evolving to Match Capabilities: Improving Harness Self-Evolution via Skill Adaptation,"Z Yang, H Wang, J Wu, K Zhang, Y Chen, R Luo…",2026,https://arxiv.org/abs/2610.33024
 fITgf5H1ACYJ,2610.31461,Adaptive Skill Granularity for Coding Agents: Runtime Routing and Macro-to-Micro Recovery,"D Zhang, Y Jiang, J Wang, H Zhou",2026,https://arxiv.org/abs/2610.31461
 3P4koqh_dPUJ,2610.30790,Agentic Knowledge-Model Co-Evolution via Consistency Regularization,"S Chen, Z Liu, C Zhang, J He, Z Li",2026,https://arxiv.org/abs/2610.30790
-gG0Cz0C-R6YJ,2610.30405,VisCurate: Evaluating Behavioral Equivalence of Visual Skills,"MF Ishraq, MF Ishmam, RH Joarder…",2026,https://arxiv.org/abs/2610.30405
 QLDBcVM3IH8J,2610.27227,Which Agent's Skill Should Change? Group-Relative Credit Assignment for Evolving Multi-Agent Teams,"Y Ma, Y Wang, D Le, C Yuan, Y Sun, G Zhang…",2026,https://arxiv.org/abs/2610.27227
 0dP1hQMpEywJ,2610.26453,Learning What to Remember: Resource-Efficient Self-Improvement for Lifelong Agents,"G Lai, ZY Bai, JP Jiang, HJ Ye",2026,https://arxiv.org/abs/2610.26453
 iudgmhSgZY4J,2610.23599,From Trajectories to Differentiated Skills: Cognitive Differentiation for Self-Improving Agents,"Y Zhao, D Xu, W Chen, Y Xu, P Zhou, X Wang…",2026,https://arxiv.org/abs/2610.23599
@@ -84,7 +87,7 @@ oDJTBiIzj-YJ,2608.14036,Demystifying Agent Skills: Why They Work-Until They Don'
 4N2tdvXrEl8J,2608.13120,SkillEvo: Self-renewing evolution gradients from multi-turn interaction feedback,"Q Yan, C Chen, J Zhao, M Zhang, Y Xu…",2026,https://arxiv.org/abs/2608.13120
 aAyiRm621lIJ,2608.12851,Practice makes unsafe: Skill misevolution in self-improving LLM agents,"X Mao, L Zhao, X Zheng, C Wang",2026,https://arxiv.org/abs/2608.12851
 8rv8SeEpPPEJ,2608.11292,Self-evolving code-with-image reasoning,"T Yang, L Wu, R Sun, Y Shi, Y Wang, M Darbari…",2026,https://arxiv.org/abs/2608.11292
-8uvAxIQw9GsJ,2608.10538,Skiller: Language-level reinforcement learning for reusable skill extraction in small language models,"C Dang, S Xiong, C He, W Li",2026,https://arxiv.org/abs/2608.10538
+8uvAxIQw9GsJ,2608.10538,SKILLER: Language-level reinforcement learning for reusable skill extraction in small language models,"C Dang, S Xiong, C He, W Li",2026,https://arxiv.org/abs/2608.10538
 ULm4IEVGcSoJ,2608.10319,Do Personalized Skills Help Coding Agents? An Empirical Study of Developer Interaction Traces,"S Huang, K Du, A Lan",2026,https://arxiv.org/abs/2608.10319
 gZ37yMZvRZkJ,2608.08677,Branch2Skill: Efficient Skill Evolution Through Reasoning Trees,"Y Ren, H Zhang, L Xiao, J Huang, J Qiu, B Yu…",2026,https://arxiv.org/abs/2608.08677
 P06Izq6SOIEJ,2608.08037,SkillSmith: Enhancing Locally Deployed Agents via Automatic Skill Construction and Evolution,"X Jiang, R Xie, M Tang",2026,https://arxiv.org/abs/2608.08037
@@ -93,6 +96,7 @@ cVjNBf1_u6EJ,2608.07449,Skillprox: Self-evolving agent skills via proximal textu
 e0GCMYnOjA8J,2608.06862,SynChain: Inducing computer-use agent systems to construct their own attack chains,"F Zhang, J Zhang, C Wang, B Chen, Y Hao…",2026,https://arxiv.org/abs/2608.06862
 kzLv_DgDZdsJ,2608.05628,SkillHEX: Improving Agent Skills via Hypothesis-Driven Autonomous Exploration and Exploitation,"Y Feng, Y Chen, B Zhao, Q Zhang, X Wang…",2026,https://arxiv.org/abs/2608.05628
 NcDUee2CEb8J,2608.05245,Search2Skill: Skill Distillation Beyond Knowledge Boundaries Via Rubric-Based Reinforcement Learning,"M Ye, T Lan, F Jiang, Y Ye, B Zhu, Q Jia, Z Xu…",2026,https://arxiv.org/abs/2608.05245
+xVSaVsm8RUAJ,2608.04562,What Is a Skill Worth? Structure-Aware Shapley Valuation of Agent Skills,"T Li, J Liu, Q Zhao, Y Li, L Wang, B Shao, X Liu…",2026,https://arxiv.org/abs/2608.04562
 GrOuohvzGIoJ,2608.04374,FinReportBench: Measuring and Improving Institution-Grade Financial Report Generation,"Y Tang, T Zhenwei, Y Wang, W Gu, X Zhang…",2026,https://arxiv.org/abs/2608.04374
 _J_L38CSjicJ,2608.02636,Rethinking Self-Evolving Agent Skills: Feedback Dynamics over Multiple Rounds,"Y Liu, Z Su, Y Zhang, J Guo, Z Xie, H Jing, L Xie…",2026,https://arxiv.org/abs/2608.02636
 98AJg44moFcJ,2608.01772,ESCROW: Guarded and Dual-Objective Continual Maintenance for Agents in Policy-Governed Enterprise Workflows,"R Shu, C Dan, X Wang, T Xu, M Luo, Y Mai…",2026,https://arxiv.org/abs/2608.01772
@@ -171,7 +175,7 @@ q7QB36bODcQJ,,Self-evolving agents as dynamic graph transformation: A survey and
 pgjX338o7QwJ,,From Trajectories to Experience: A Survey of Experience-Driven LLM Agents,"X Yan, Y Zhang, S Liu, X Huang, Y Yue, Z Xia, J Yao…",2026,https://www.preprints.org/manuscript/202610.0937
 jlJHVnzm5IcJ,,A Survey on AI Agent Harness,"Z Xie, X Ren, T Zheng, J Bai, W Fan, B Xu…",2026,https://www.researchgate.net/profile/Zhongwei-Xie-3/publication/404675561_A_Survey_on_AI_Agent_Harness/links/6a187d5c2f87006ac07dc739/A-Survey-on-AI-Agent-Harness.pdf
 jE6HpZH9AKgJ,,A systematic survey on large language models for evolutionary optimization: From modeling to solving,"Y Zhang, R Cheng, G Yi, KC Tan",2026,https://ieeexplore.ieee.org/abstract/document/11686185/
-i-XKq1E352UJ,,Toward Latent Language Model Skills Steering and Optimization: An Empirical Study,"X Jiang, J Wu, Y Xiong, S Yu, T Yu…",2026,https://aclanthology.org/2026.emnlp-main.751/
+i-XKq1E352UJ,,Toward latent language model skills steering and optimization: An empirical study,"X Jiang, J Wu, Y Xiong, S Yu, T Yu…",2026,https://aclanthology.org/2026.emnlp-main.751/
 asxtytXdpIQJ,,SwarmBench: Can Large Language Models Act as Agent Swarm Orchestrators?,"J Gao, Z Jin, T Men, K Liu, J Zhao",2026,https://aclanthology.org/2026.findings-emnlp.662/
 aTWX8kvT2QoJ,,A Survey of Agent Skills: Toward Procedural Infrastructure for LLM Agents,"C Yang, X Wu, H Liu, X Lin, C Xu, X Jiang, Y Sun…",2026,https://www.preprints.org/manuscript/202605.1276
 a9pxRg49K8UJ,,Autonomous Reservoir Injection-Production Optimization Through Multi-Agent Collaboration and Self-Evolving Skills,"L Zhang, Q Huang, R Deng, X Zhao, Y Deng…",2026,https://onepetro.org/SPEADIP/proceedings-abstract/26ADIP/26ADIP/810080
