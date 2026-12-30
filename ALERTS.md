@@ -1,6 +1,16 @@
 # Competitor launch alerts
 
-Last checked 2026-12-29. A jump is a day with at least 3× the usual daily gain. Clues are leads to check, not proven causes.
+Last checked 2026-12-30. A jump is a day with at least 3× the usual daily gain. Clues are leads to check, not proven causes.
+
+## 2026-12-30
+
+**Jumps**
+
+- [PrimeIntellect/Terminal-Lego-15k](https://huggingface.co/datasets/PrimeIntellect/Terminal-Lego-15k): +8,087 downloads in a day, 29.3× its usual 276. Now 139,220. Clues: none found on GitHub or Hacker News.
+
+**New releases**
+
+- [NousResearch/hermes-asr](https://github.com/NousResearch/hermes-asr): new repo, 0 stars so far. Created 2026-12-30.
 
 ## 2026-12-29
 
