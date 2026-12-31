@@ -1,6 +1,8 @@
 # Competitor launch alerts
 
-Last checked 2026-12-30. A jump is a day with at least 3× the usual daily gain. Clues are leads to check, not proven causes.
+Last checked 2026-12-31. A jump is a day with at least 3× the usual daily gain. Clues are leads to check, not proven causes.
+
+Nothing unusual today.
 
 ## 2026-12-30
 
