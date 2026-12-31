@@ -1,17 +1,17 @@
 # Adoption report
 
-Updated 2026-12-30 (UTC) from 20 daily snapshots. Changes compare with the snapshot from 7 days ago (2026-12-23) and 30 days ago (not yet available).
+Updated 2026-12-31 (UTC) from 21 daily snapshots. Changes compare with the snapshot from 7 days ago (2026-12-24) and 30 days ago (not yet available).
 
 ## Totals
 
 | Metric | Now | Last 7 days | Last 30 days |
 | --- | ---: | ---: | ---: |
-| GitHub stars, all repos | 14,269 | +17 | — |
-| GitHub forks, all repos | 1,618 | +9 | — |
+| GitHub stars, all repos | 14,276 | +23 | — |
+| GitHub forks, all repos | 1,619 | +10 | — |
 | GitHub org followers | 775 | 0 | — |
-| Hugging Face downloads, last 30 days (models) | 2,651 | +836 | — |
-| Hugging Face downloads, all time (models) | 125,854 | +1,104 | — |
-| Hugging Face downloads, all time (datasets) | 1,968 | +58 | — |
+| Hugging Face downloads, last 30 days (models) | 2,770 | +980 | — |
+| Hugging Face downloads, all time (models) | 125,994 | +1,224 | — |
+| Hugging Face downloads, all time (datasets) | 1,968 | +54 | — |
 | Hugging Face likes (models, datasets, spaces) | 151 | 0 | — |
 
 ## Charts
@@ -96,10 +96,10 @@ Growth charts show each org's or repo's change since the first day all of them w
 
 | Repo | Stars | Stars, 7 days | Stars, 30 days | Forks | Open issues + PRs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [sentient-agi/ROMA](https://github.com/sentient-agi/ROMA) | 5,198 | 0 | — | 767 | 30 |
-| [sentient-agi/OpenDeepSearch](https://github.com/sentient-agi/OpenDeepSearch) | 3,826 | +1 | — | 339 | 38 |
+| [sentient-agi/ROMA](https://github.com/sentient-agi/ROMA) | 5,200 | +3 | — | 767 | 30 |
+| [sentient-agi/OpenDeepSearch](https://github.com/sentient-agi/OpenDeepSearch) | 3,826 | 0 | — | 339 | 38 |
 | [sentient-agi/OML-1.0-Fingerprinting](https://github.com/sentient-agi/OML-1.0-Fingerprinting) | 3,484 | -2 | — | 233 | 10 |
-| [sentient-agi/EvoSkill](https://github.com/sentient-agi/EvoSkill) | 1,412 | +12 | — | 157 | 23 |
+| [sentient-agi/EvoSkill](https://github.com/sentient-agi/EvoSkill) | 1,416 | +15 | — | 158 | 23 |
 | [sentient-agi/Sentient-Enclaves-Framework](https://github.com/sentient-agi/Sentient-Enclaves-Framework) | 108 | +1 | — | 21 | 2 |
 | [sentient-agi/Sentient-Social-Agent](https://github.com/sentient-agi/Sentient-Social-Agent) | 93 | +1 | — | 41 | 9 |
 | [sentient-agi/Sentient-Agent-Framework](https://github.com/sentient-agi/Sentient-Agent-Framework) | 53 | 0 | — | 20 | 4 |
@@ -110,8 +110,8 @@ Growth charts show each org's or repo's change since the first day all of them w
 | [sentient-agi/Sentient-Agent-Client](https://github.com/sentient-agi/Sentient-Agent-Client) | 9 | +1 | — | 5 | 1 |
 | [sentient-agi/meta-skill-creator](https://github.com/sentient-agi/meta-skill-creator) | 8 | 0 | — | 0 | 0 |
 | [sentient-agi/agentic-payments-bot](https://github.com/sentient-agi/agentic-payments-bot) | 7 | +1 | — | 3 | 1 |
+| [sentient-agi/mlprints](https://github.com/sentient-agi/mlprints) | 6 | +2 | — | 2 | 12 |
 | [sentient-agi/SERA-CryptoAgent](https://github.com/sentient-agi/SERA-CryptoAgent) | 5 | 0 | — | 1 | 0 |
-| [sentient-agi/mlprints](https://github.com/sentient-agi/mlprints) | 5 | +1 | — | 2 | 12 |
 | [sentient-agi/.github](https://github.com/sentient-agi/.github) | 0 | 0 | — | 0 | 0 |
 | [sentient-agi/chain-dev-stack](https://github.com/sentient-agi/chain-dev-stack) | 0 | 0 | — | 0 | 0 |
 
@@ -121,16 +121,16 @@ Downloads, all time grows every day. Downloads, last 30 days is Hugging Face's r
 
 | Name | Type | Downloads, last 30 days | Downloads, all time | All time, 7 days | All time, 30 days | Likes |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| [SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B](https://huggingface.co/SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B) | model | 430 | 101,463 | +71 | — | 49 |
-| [SentientAGI/Dobby-Unhinged-Llama-3.3-70B](https://huggingface.co/SentientAGI/Dobby-Unhinged-Llama-3.3-70B) | model | 42 | 8,989 | +11 | — | 48 |
-| [SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF](https://huggingface.co/SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF) | model | 439 | 5,228 | +106 | — | 7 |
-| [SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF](https://huggingface.co/SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF) | model | 752 | 3,239 | +495 | — | 4 |
-| [SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF](https://huggingface.co/SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF) | model | 397 | 2,090 | +29 | — | 0 |
-| [SentientAGI/Dobby-Unhinged-Llama-3.3-70B_GGUF](https://huggingface.co/SentientAGI/Dobby-Unhinged-Llama-3.3-70B_GGUF) | model | 460 | 2,002 | +342 | — | 6 |
-| [SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B](https://huggingface.co/SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B) | model | 86 | 1,675 | +38 | — | 12 |
-| [SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B](https://huggingface.co/SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B) | model | 32 | 1,101 | +8 | — | 20 |
+| [SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B](https://huggingface.co/SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B) | model | 423 | 101,471 | +66 | — | 49 |
+| [SentientAGI/Dobby-Unhinged-Llama-3.3-70B](https://huggingface.co/SentientAGI/Dobby-Unhinged-Llama-3.3-70B) | model | 45 | 8,992 | +14 | — | 48 |
+| [SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF](https://huggingface.co/SentientAGI/Dobby-Mini-Unhinged-Llama-3.1-8B_GGUF) | model | 451 | 5,240 | +116 | — | 7 |
+| [SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF](https://huggingface.co/SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B_GGUF) | model | 834 | 3,323 | +578 | — | 4 |
+| [SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF](https://huggingface.co/SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B_GGUF) | model | 400 | 2,095 | +34 | — | 0 |
+| [SentientAGI/Dobby-Unhinged-Llama-3.3-70B_GGUF](https://huggingface.co/SentientAGI/Dobby-Unhinged-Llama-3.3-70B_GGUF) | model | 464 | 2,006 | +346 | — | 6 |
+| [SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B](https://huggingface.co/SentientAGI/Dobby-Mini-Leashed-Llama-3.1-8B) | model | 93 | 1,684 | +43 | — | 12 |
+| [SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B](https://huggingface.co/SentientAGI/Dobby-Mini-Unhinged-Plus-Llama-3.1-8B) | model | 47 | 1,116 | +23 | — | 20 |
 | [SentientAGI/Dobby-Unhinged-Llama-3.3-70B-W8A8-Dynamic](https://huggingface.co/SentientAGI/Dobby-Unhinged-Llama-3.3-70B-W8A8-Dynamic) | model | 13 | 67 | +4 | — | 2 |
-| [SentientAGI/crypto-agent-safe-function-calling](https://huggingface.co/datasets/SentientAGI/crypto-agent-safe-function-calling) | dataset | 149 | 1,968 | +58 | — | 3 |
+| [SentientAGI/crypto-agent-safe-function-calling](https://huggingface.co/datasets/SentientAGI/crypto-agent-safe-function-calling) | dataset | 149 | 1,968 | +54 | — | 3 |
 
 ## Launches
 
@@ -138,7 +138,7 @@ Stars gained in the days before and after each launch, from GitHub's daily star 
 
 | Date | Launch | Repos | Stars, 7 days before | Stars, 7 days after | Daily rate, 7 days | Stars, 30 days before | Stars, 30 days after | Daily rate, 30 days |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2026-12-10 | Provenance blog: Are you getting the AI model you paid for? | OML-1.0-Fingerprinting, mlprints | 0 | 2 | new | 3 | 3 (21 of 30 days so far) | 1.4× |
+| 2026-12-10 | Provenance blog: Are you getting the AI model you paid for? | OML-1.0-Fingerprinting, mlprints | 0 | 2 | new | 3 | 4 (22 of 30 days so far) | 1.8× |
 | 2026-10-20 | Fingerprinting Leaderboard and mlprints | OML-1.0-Fingerprinting, mlprints | 1 | 2 | 2.0× | 1 | 3 | 3.0× |
 | 2026-10-19 | EvoSkill v2 | EvoSkill | 16 | 11 | 0.7× | 56 | 45 | 0.8× |
 | 2026-06-24 | $42M open-source AGI builder program | All repos | 55 | 34 | 0.6× | 198 | 174 | 0.9× |
@@ -156,35 +156,35 @@ Stars gained in the days before and after each launch, from GitHub's daily star 
 
 Growth is each change as a share of where it started, so big and small orgs compare fairly. Peers are counted the same way as Sentient: public repos without forks, and downloads from Hugging Face models and datasets.
 
-Over the last 7 days, Sentient ranks **4th of 4** for GitHub star growth and **2nd of 4** for Hugging Face download growth.
+Over the last 7 days, Sentient ranks **3rd of 4** for GitHub star growth and **2nd of 4** for Hugging Face download growth.
 
 ### GitHub
 
 | Org | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Org followers |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Nous Research | 297,441 | +2,660 | +0.9% | — | — | 11,523 |
-| Prime Intellect | 33,824 | +114 | +0.3% | — | — | 1,679 |
-| Gensyn | 2,826 | +4 | +0.1% | — | — | 619 |
-| **Sentient** | 14,269 | +17 | +0.1% | — | — | 775 |
+| Nous Research | 297,907 | +2,830 | +1.0% | — | — | 11,542 |
+| Prime Intellect | 33,836 | +100 | +0.3% | — | — | 1,681 |
+| **Sentient** | 14,276 | +23 | +0.2% | — | — | 775 |
+| Gensyn | 2,825 | +3 | +0.1% | — | — | 619 |
 
 ### Hugging Face
 
 | Org | Downloads, all time | All time, 7 days | Growth, 7 days | All time, 30 days | Growth, 30 days | Likes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Prime Intellect | 4,852,476 | +69,912 | +1.5% | — | — | 1,674 |
-| **Sentient** | 127,822 | +1,162 | +0.9% | — | — | 151 |
-| Nous Research | 69,269,168 | +277,822 | +0.4% | — | — | 14,641 |
-| Gensyn | 43,682,917 | +223 | 0.0% | — | — | 85 |
+| Prime Intellect | 4,854,102 | +64,670 | +1.4% | — | — | 1,679 |
+| **Sentient** | 127,962 | +1,278 | +1.0% | — | — | 151 |
+| Nous Research | 69,296,346 | +263,370 | +0.4% | — | — | 14,671 |
+| Gensyn | 43,682,968 | +246 | 0.0% | — | — | 85 |
 
 ### Fingerprinting and model verification
 
 | Repo | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Forks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Ikaleio/dubias](https://github.com/Ikaleio/dubias) | 8,963 | +1,953 | +27.9% | — | — | 245 |
+| [Ikaleio/dubias](https://github.com/Ikaleio/dubias) | 9,137 | +1,821 | +24.9% | — | — | 251 |
 | [AI45Lab/REEF](https://github.com/AI45Lab/REEF) | 80 | +1 | +1.3% | — | — | 10 |
 | [unclecode/modelprint](https://github.com/unclecode/modelprint) | 142 | +1 | +0.7% | — | — | 15 |
 | [google-deepmind/synthid-text](https://github.com/google-deepmind/synthid-text) | 1,289 | +5 | +0.4% | — | — | 120 |
-| [pasquini-dario/LLMmap](https://github.com/pasquini-dario/LLMmap) | 535 | +2 | +0.4% | — | — | 54 |
+| [pasquini-dario/LLMmap](https://github.com/pasquini-dario/LLMmap) | 535 | +1 | +0.2% | — | — | 54 |
 | [THU-BPM/MarkLLM](https://github.com/THU-BPM/MarkLLM) | 1,105 | +2 | +0.2% | — | — | 100 |
 | [cnut1648/Model-Fingerprint](https://github.com/cnut1648/Model-Fingerprint) | 52 | 0 | 0.0% | — | — | 8 |
 | [i-gao/model-equality-testing](https://github.com/i-gao/model-equality-testing) | 24 | 0 | 0.0% | — | — | 4 |
@@ -197,12 +197,12 @@ Over the last 7 days, Sentient ranks **4th of 4** for GitHub star growth and **2
 
 | Repo | Stars | Stars, 7 days | Growth, 7 days | Stars, 30 days | Growth, 30 days | Forks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [gepa-ai/gepa](https://github.com/gepa-ai/gepa) | 8,058 | +107 | +1.3% | — | — | 689 |
-| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | 278,112 | +2,395 | +0.9% | — | — | 63,926 |
-| [**sentient-agi/EvoSkill**](https://github.com/sentient-agi/EvoSkill) | 1,412 | +12 | +0.9% | — | — | 157 |
-| [algorithmicsuperintelligence/openevolve](https://github.com/algorithmicsuperintelligence/openevolve) | 8,160 | +58 | +0.7% | — | — | 1,296 |
-| [jennyzzt/dgm](https://github.com/jennyzzt/dgm) | 2,655 | +15 | +0.6% | — | — | 481 |
-| [MineDojo/Voyager](https://github.com/MineDojo/Voyager) | 7,401 | +7 | +0.1% | — | — | 711 |
+| [gepa-ai/gepa](https://github.com/gepa-ai/gepa) | 8,069 | +102 | +1.3% | — | — | 691 |
+| [**sentient-agi/EvoSkill**](https://github.com/sentient-agi/EvoSkill) | 1,416 | +15 | +1.1% | — | — | 158 |
+| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | 278,555 | +2,615 | +0.9% | — | — | 64,029 |
+| [algorithmicsuperintelligence/openevolve](https://github.com/algorithmicsuperintelligence/openevolve) | 8,172 | +58 | +0.7% | — | — | 1,299 |
+| [jennyzzt/dgm](https://github.com/jennyzzt/dgm) | 2,658 | +16 | +0.6% | — | — | 483 |
+| [MineDojo/Voyager](https://github.com/MineDojo/Voyager) | 7,404 | +9 | +0.1% | — | — | 712 |
 | [ShengranHu/ADAS](https://github.com/ShengranHu/ADAS) | 1,678 | +1 | +0.1% | — | — | 242 |
 
 Raw data: [data/history.csv](data/history.csv), one row per day, item and number. Peer rows have `peer` in the source column.
