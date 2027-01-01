@@ -1,8 +1,12 @@
 # Competitor launch alerts
 
-Last checked 2026-12-31. A jump is a day with at least 3× the usual daily gain. Clues are leads to check, not proven causes.
+Last checked 2027-01-01. A jump is a day with at least 3× the usual daily gain. Clues are leads to check, not proven causes.
 
-Nothing unusual today.
+## 2027-01-01
+
+**Jumps**
+
+- [PrimeIntellect/Terminal-Lego-15k](https://huggingface.co/datasets/PrimeIntellect/Terminal-Lego-15k): +14,260 downloads in a day, 51.7× its usual 276. Now 153,480. Clues: none found on GitHub or Hacker News.
 
 ## 2026-12-30
 
